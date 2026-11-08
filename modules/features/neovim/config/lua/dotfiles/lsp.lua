@@ -1,8 +1,21 @@
 local large = require('dotfiles.large-files')
+-- Ansible has no own extension; mark the usual playbook/role layout as
+-- yaml.ansible so ansiblels attaches there; other YAML stays plain.
+-- Elsewhere: modeline `# vim: ft=yaml.ansible`.
+local ansible = 'yaml.ansible'
 vim.filetype.add({
   extension = { tofu = 'terraform' },
-  pattern = { ['.*%.blade%.php'] = 'blade' },
+  pattern = {
+    ['.*%.blade%.php'] = 'blade',
+    ['.*/playbooks/.*%.ya?ml'] = ansible,
+    ['.*/roles/.*/tasks/.*%.ya?ml'] = ansible,
+    ['.*/roles/.*/handlers/.*%.ya?ml'] = ansible,
+    ['.*/site%.ya?ml'] = ansible,
+    ['.*/playbook[^/]*%.ya?ml'] = ansible,
+    ['.*/ansible/.*%.ya?ml'] = ansible,
+  },
 })
+vim.treesitter.language.register('yaml', ansible)
 
 vim.lsp.config('*', {
   capabilities = require('cmp_nvim_lsp').default_capabilities(),
@@ -14,6 +27,12 @@ vim.lsp.config('ts_ls', {
 })
 vim.lsp.config('tofu_ls', {
   filetypes = { 'terraform', 'terraform-vars', 'opentofu', 'opentofu-vars' },
+})
+-- ansible and ansible-lint come from the project's devShell (direnv).
+vim.lsp.config('ansiblels', {
+  settings = { ansible = { validation = { lint = {
+    enabled = vim.fn.executable('ansible-lint') == 1,
+  } } } },
 })
 vim.lsp.config('lua_ls', {
   settings = { Lua = { diagnostics = { globals = { 'vim' } }, telemetry = { enable = false } } },
@@ -46,6 +65,8 @@ for name, executable in pairs({
   pyright = 'pyright-langserver', lua_ls = 'lua-language-server', nil_ls = 'nil',
   rust_analyzer = 'rust-analyzer',
   tofu_ls = 'tofu-ls',
+  -- The server is installed; it needs ansible from a project's devShell.
+  ansiblels = 'ansible',
   dartls = 'dart', sourcekit = 'sourcekit-lsp', zls = 'zls',
 }) do
   if name ~= 'laravel_lsp' then

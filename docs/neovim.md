@@ -61,7 +61,8 @@ Testabhängigkeiten kommen aus dem jeweiligen Projekt/devShell.
 
 Installiert sind Intelephense, der **offizielle** `laravel/lsp` (0.0.32),
 TypeScript-LSP samt TypeScript, Tailwind CSS, Pyright, Lua-LSP, nil für Nix
-und rust-analyzer für Rust sowie tofu-ls für OpenTofu. Rust-Projekte stellen
+und rust-analyzer für Rust sowie tofu-ls für OpenTofu und der
+Ansible-Language-Server. Rust-Projekte stellen
 Cargo, rustc und die passenden
 Standardbibliothek-Quellen (`rust-src`) über ihre devShell/Toolchain bereit.
 Nach dem Rebuild eine Rust-Datei im Cargo-Projekt öffnen und mit
@@ -81,6 +82,17 @@ Standardein-/ausgabe. Ein manueller Serverstart oder Hintergrunddienst ist
 nicht nötig; die anderen Sprachserver werden genauso vom Editor verwaltet.
 Die OpenTofu-CLI (`tofu`) und Provider gehören in die jeweilige Projektumgebung;
 dieses Editor-Feature installiert sie nicht.
+
+Ansible hat keine eigene Dateiendung. Als `yaml.ansible` gelten YAML-Dateien
+unter `playbooks/`, `ansible/`, `roles/*/tasks/`, `roles/*/handlers/`
+sowie `site.yml` und `playbook*.yml`; dort startet `ansiblels`,
+Highlighting kommt vom YAML-Parser. Andere Dateien mit der Modeline
+`# vim: ft=yaml.ansible` markieren.
+
+Installiert ist nur der Server. Er braucht die Ansible-Befehle und startet
+deshalb nur, wenn `ansible` im PATH ist, also mit der devShell des Projekts
+(direnv). `ansible-lint` kommt ebenfalls von dort; ohne es bleibt die
+Lint-Prüfung aus.
 
 Intelephense bearbeitet PHP. Laravel-LSP ergänzt Laravel-spezifische
 Vervollständigung, Navigation und Diagnosen nur in Projekten mit `artisan`.

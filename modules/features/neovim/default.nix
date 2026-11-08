@@ -112,6 +112,7 @@
             nil
             rust-analyzer
             tofu-ls
+            ansible-language-server
           ]
           ++ lib.optionals pkgs.stdenv.isLinux [
             wl-clipboard
