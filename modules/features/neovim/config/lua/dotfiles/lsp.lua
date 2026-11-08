@@ -97,12 +97,10 @@ local map = vim.keymap.set
 map('n', '<leader>d', vim.diagnostic.open_float, { desc = 'Diagnostics' })
 map('n', '[d', function() vim.diagnostic.jump({ count = -1, float = true }) end)
 map('n', ']d', function() vim.diagnostic.jump({ count = 1, float = true }) end)
+-- Neovim's defaults cover the rest: grn rename, gra code action,
+-- grr references, gri implementation, grt type definition, gO symbols.
 map('n', 'gd', '<cmd>Telescope lsp_definitions<CR>')
-map('n', 'gi', '<cmd>Telescope lsp_implementations<CR>')
-map('n', 'gr', '<cmd>Telescope lsp_references<CR>')
 map('n', 'K', vim.lsp.buf.hover)
-map('n', '<leader>rn', vim.lsp.buf.rename)
-map({ 'n', 'x' }, '<leader>ca', vim.lsp.buf.code_action)
 
 vim.diagnostic.config({
   virtual_text = false,

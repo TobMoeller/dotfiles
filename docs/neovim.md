@@ -42,8 +42,9 @@ Undo bleiben erhalten. Sicherungs-/Swap-/Undo-Dateien liegen unter
 | `<Space>q` | Buffer schließen, Fensteraufteilung erhalten |
 | `Ctrl-h/j/k/l` | Neovim-Splits, am Rand weiter in herdr |
 | `Alt-j/k` | Zeilen/Visual-Auswahl verschieben |
-| `gd`, `gi`, `gr`, `K` | Definition, Implementierung, Referenzen, Dokumentation |
-| `<Space>rn`, `<Space>ca`, `<Space>d`, `[d`, `]d` | Umbenennen, Codeaktion, Diagnosen |
+| `gd`, `K` | Definition (Telescope), Dokumentation |
+| `grn`, `gra`, `grr`, `gri`, `grt`, `gO` | Neovim-Standard: Umbenennen, Codeaktion, Referenzen, Implementierung, Typdefinition, Symbole |
+| `<Space>d`, `[d`, `]d` | Diagnose anzeigen, vorherige/nächste |
 | `Tab`, `Shift-Tab`, `Enter` im Insert-Modus | Completion/Snippets navigieren und bestätigen |
 | `Ctrl-Space`, `Ctrl-e` im Insert-Modus | Completion öffnen/abbrechen |
 | `gc`, `gcc` | Kommentar umschalten (Neovim-Builtin) |
