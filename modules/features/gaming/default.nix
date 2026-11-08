@@ -13,12 +13,7 @@
   };
 
   flake.modules.homeManager.gaming = { config, pkgs, ... }: {
-    home.packages = with pkgs; [
-      hedgewars
-      supertuxkart
-      lutris
-      heroic
-    ];
+    home.packages = [ pkgs.lutris ];
     programs.mangohud.enable = true;
     xdg.configFile."MangoHud/MangoHud.conf".source = config.lib.file.mkOutOfStoreSymlink
       "${config.dotfiles.repositoryPath}/modules/features/gaming/MangoHud.conf";
