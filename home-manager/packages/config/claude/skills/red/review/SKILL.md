@@ -236,6 +236,8 @@ Everything you refuted goes under `## Widerlegt`, one entry each: `` `path:line`
 
 Match this register and length. The sober line is the target; the hedged, chatty paragraph is the anti-pattern (the `/comment` skill has more before/after pairs).
 
+No self-made abbreviations, in comments, Kontext blocks and Urteile alike: read `~/code/knowledge/work-brain/domain/glossar.md` before writing, use only the abbreviations listed there and spell everything else out (vKonnektor, never „RVK" or „VK").
+
 - Middleware/config no-op → *"Die Middleware hat keinen Effekt, die Liste in der Config ist statisch leer. Brauchen wir sie?"*
 - Duplicated construction → *"Die CollectorRegistry wird im MessageBrokerServiceProvider ein zweites Mal gebaut. Einmal als Singleton registrieren."*
 - Naming + concrete alternative → *"Das Label status bildet nur noch einen Zustand ab. Als Name passt `konnektor_registration_card_missing` ohne Label."*

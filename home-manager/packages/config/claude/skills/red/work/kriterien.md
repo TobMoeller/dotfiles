@@ -90,6 +90,20 @@ Befund.
   die Schwere nicht einschätzen.
 - Keine unerklärten Kürzel, Fehlercodes oder Klassennamen, immer Klartext
   daneben („Fremdschlüssel-Fehler der Datenbank (MySQL 1452)").
+- Keine selbst gebildeten Abkürzungen. Vor dem Schreiben
+  `~/code/knowledge/work-brain/domain/glossar.md` lesen; nur die dort
+  gelisteten Kürzel verwenden, alles andere ausschreiben (vKonnektor, nicht
+  „RVK“ oder „VK“).
+- Keine Register-Ids (`B07`, `B08`, …) als Ersatz für den Inhalt. Wo eine
+  Id steht, steht der Sachverhalt in technischen Worten daneben; im Gate und
+  in `handover.md` reicht die Id allein nie.
+- Keine selbst erfundenen Begriffe für technische Dinge („Kopie", „kreist",
+  „Restfenster"). Die Sache beim Namen nennen, mit dem sie im Code oder im
+  Framework heißt: „ein zweiter eingestellter Job `CardTerminalFirmwareUpdate`
+  für dieselbe Firmware-Update-Zeile", „der Job wird per `release(60)` in
+  die Queue zurückgelegt", „die Unique-Sperre `card-terminal-firmware-update-
+  {Kartenterminal-Id}` im Redis-Cache". Keine Annahmen über Abläufe als
+  Fakten formulieren; was nicht am Code belegt ist, heißt `Vermutet:`.
 - Umfang nennen: was betroffen ist und was nicht.
 - Leerzeilen zwischen Blöcken, Listen statt Fließtext, kurze Sätze.
 - Evidenz und Vermutung immer getrennt; eine Vermutung heißt `Vermutet:`

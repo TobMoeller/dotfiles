@@ -163,7 +163,10 @@ loading ref `minor`. No style, no renames, nothing outside the diff.
 
 ## Output
 
-German. One block per finding, ordered by file:
+German. One block per finding, ordered by file. No self-made abbreviations:
+read `~/code/knowledge/work-brain/domain/glossar.md` first, use only the
+abbreviations listed there and spell everything else out (vKonnektor, never
+„RVK" or „VK").
 
 ```
 <file:line> · [rule|logic] · [blocker|major|minor] · [scope|test|-] · <Behauptung in einem Satz> · <Beleg: Regelzitat, oder Kette von außen nach innen: Auslöser (UI-Aktion + Controller/Route, oder Scheduler/Command/Job/Event) → Stationen in Klartext mit file:line → Stelle → Wann (Normalfall/Randfall, Zeitachse) → Folge> · <Korrektur>

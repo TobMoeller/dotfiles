@@ -45,6 +45,10 @@ stays English.
 
 ## Hard rules
 
+- **No self-made abbreviations.** Read
+  `~/code/knowledge/work-brain/domain/glossar.md` before writing. Use only the
+  abbreviations listed there, spell everything else out (vKonnektor, never
+  „RVK" or „VK").
 - **One to three sentences.** Hard cap four. More only when the user explicitly
   asks for more on this exact comment, then at most six.
 - **A comment is not documentation.** Test plans, queries, tables, step lists,
