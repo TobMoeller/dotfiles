@@ -99,6 +99,18 @@ Per ticket, in the given order:
    retry blindly.
 4. Two or more tickets: start them all, then **check**.
 
+Ticket outside a worktree, or across repos: `wt agent --path <abs-dir>
+--name <TICKET>-<slug> [--add-dir <abs-dir>]... [--resume|--fresh] -- /work
+<TICKET>`. `--path` is the session's cwd (a main checkout or any other
+directory, no bootstrap check), `--add-dir` gives the session a second repo
+(only when Claude is started, a running session ignores it). Always pass
+`--name`: the default label follows the branch, and a main checkout changes
+branch. Check first with `--dry-run` (prints session, agent name, mode, no
+start). `/work` itself runs only **assess** in a main checkout and stops
+before build (`work` §2): for a ticket that has to build, the main
+checkout is the place for the analysis, the build needs a worktree (`wt
+add` per repo, the second one via `--add-dir` on its worktree path).
+
 Ticket without a Jira key (an ad-hoc task Tobias describes): ask for a
 short slug, and tell him it runs without `/work`'s gates — a plain session
 in a worktree with his description as the prompt. Do not invent a ticket.

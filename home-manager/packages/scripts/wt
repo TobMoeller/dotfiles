@@ -49,6 +49,16 @@
 #                   Refuses while the agent is working or blocked, so a
 #                   relayed answer never lands in a dialog or a permission
 #                   prompt. Prints JSON {session, pane, started, mode, status}.
+#   wt agent --path <dir> [--name <label>] [--add-dir <dir>]... [--resume|--fresh]
+#            [--dry-run] [--] [prompt...]
+#                   the same for any directory outside $WT_ROOT (a main
+#                   checkout, a ticket across repos): no bootstrap check;
+#                   space label default <repo>--<branch> (pass --name when
+#                   the branch can change); herdr agent name from the label,
+#                   ticket key from the prompt when the label has none.
+#                   --add-dir (also with <repo/branch-dir>) goes to
+#                   `claude --add-dir`, only when claude is started.
+#                   --dry-run prints the plan as JSON, starts nothing.
 #   wt lead [--fresh|--resume] [--] [prompt...]
 #                   the coordinator session: herdr space "lead" with the
 #                   work-log store as cwd, `claude` there, prompt `/lead`
@@ -633,32 +643,76 @@ claude_transcript() {
     ls -t "$dir"/*.jsonl 2>/dev/null | head -1 || true
 }
 
+# extra directories for `claude --add-dir`, set by cmd_agent, read by
+# run_space_agent (only applies when claude is started, not to a running one)
+WT_ADD_DIRS=()
+
 cmd_agent() {
-    local selected="" how="auto"
+    local selected="" how="auto" ext_path="" label="" dry_run=0
     local prompt=()
     while [[ $# -gt 0 ]]; do
         case "$1" in
             --resume) how=resume; shift ;;
             --fresh) how=fresh; shift ;;
+            --path) ext_path=${2:?--path needs a directory}; shift 2 ;;
+            --name) label=${2:?--name needs a space label}; shift 2 ;;
+            --add-dir)
+                [[ -d "${2:?--add-dir needs a directory}" ]] || die "--add-dir: no such directory: $2"
+                WT_ADD_DIRS+=("$(cd "$2" && pwd)"); shift 2 ;;
+            --dry-run) dry_run=1; shift ;;
             --) shift; prompt=("$@"); break ;;
             --*) die "unknown option for agent: $1" ;;
-            *) if [[ -z "$selected" ]]; then selected=$1; shift; else prompt=("$@"); break; fi ;;
+            *) if [[ -z "$selected" && -z "$ext_path" ]]; then selected=$1; shift; else prompt=("$@"); break; fi ;;
         esac
     done
-    [[ -n "$selected" ]] || die "agent needs <repo/branch-dir>"
+    local prompt_text="${prompt[*]:-}"
 
-    local repo_name=${selected%%/*} branch_dir=${selected#*/}
-    local path="$WT_ROOT/$repo_name/$branch_dir"
-    [[ -d "$path" ]] || die "no such worktree: $path (wt add first)"
-    local session
-    session=$(session_name "$repo_name" "$branch_dir")
+    local path session name_src
+    if [[ -n "$ext_path" ]]; then
+        # any directory outside $WT_ROOT (a main checkout, a second repo):
+        # no wt bootstrap there, so no marker check. Label default
+        # <repo>--<branch>; the branch of a main checkout can change, so
+        # callers that come back to the space pass --name.
+        [[ -d "$ext_path" ]] || die "--path: no such directory: $ext_path"
+        path=$(cd "$ext_path" && pwd)
+        if [[ -z "$label" ]]; then
+            local branch
+            branch=$(git -C "$path" branch --show-current 2>/dev/null || true)
+            label=$(session_name "$(basename "$path")" "${branch:-nogit}" | tr '/' '-')
+        fi
+        session=$label
+        # ticket key to the front of the herdr agent name: from the label,
+        # else from the prompt
+        name_src=$label
+        local ticket
+        if [[ ! "$label" =~ [A-Za-z]+-[0-9]+ ]]; then
+            ticket=$(grep -oE '\b[A-Z][A-Z0-9]+-[0-9]+\b' <<< "$prompt_text" | head -1 || true)
+            [[ -n "$ticket" ]] && name_src="$ticket-$label"
+        fi
+    else
+        [[ -n "$selected" ]] || die "agent needs <repo/branch-dir> or --path <dir>"
+        local repo_name=${selected%%/*} branch_dir=${selected#*/}
+        path="$WT_ROOT/$repo_name/$branch_dir"
+        [[ -d "$path" ]] || die "no such worktree: $path (wt add first)"
+        session=${label:-$(session_name "$repo_name" "$branch_dir")}
+        name_src=$branch_dir
+    fi
 
     if [[ "$how" == "auto" ]]; then
         [[ -n "$(claude_transcript "$path")" ]] && how=resume || how=fresh
     fi
-    local -a claude_cmd=(claude)
-    [[ "$how" == "resume" ]] && claude_cmd+=(--continue)
-    local prompt_text="${prompt[*]:-}"
+
+    if (( dry_run )); then
+        jq -n --arg s "$session" --arg p "$path" --arg a "$(herdr_agent_name "$name_src")" --arg how "$how" \
+            --arg prompt "$prompt_text" '{session:$s, path:$p, agent:$a, mode:$how, add_dirs:$ARGS.positional, prompt:$prompt}' \
+            --args "${WT_ADD_DIRS[@]}"
+        return
+    fi
+
+    if [[ -n "$ext_path" ]]; then
+        run_space_agent "$session" "$path" "$(herdr_agent_name "$name_src")" "$how" "$prompt_text"
+        return
+    fi
 
     # the bootstrap of a fresh `wt add` must be through before Claude starts:
     # it runs in the space's root pane and writes the marker at the end.
@@ -680,7 +734,7 @@ cmd_agent() {
     [[ -e "$path/.wt-failed" ]] && die "worktree bootstrap failed ($path/.wt-failed), fix it in the space first"
     [[ -e "$path/.wt-ready" ]] || die "worktree bootstrap not finished after 10 minutes"
 
-    run_space_agent "$session" "$path" "$(herdr_agent_name "$branch_dir")" "$how" "$prompt_text"
+    run_space_agent "$session" "$path" "$(herdr_agent_name "$name_src")" "$how" "$prompt_text"
 }
 
 # branch dir -> herdr agent name (lowercase [a-z0-9_-], starts with a letter,
@@ -749,6 +803,8 @@ run_space_agent() {
     local -a claude_cmd=(claude)
     [[ "$how" == "resume" ]] && claude_cmd+=(--continue)
     [[ -n "${WT_CLAUDE_MODEL:-}" ]] && claude_cmd+=(--model "$WT_CLAUDE_MODEL")
+    local d
+    for d in "${WT_ADD_DIRS[@]}"; do claude_cmd+=(--add-dir "$d"); done
 
     if [[ -n "${HERDR_ENV:-}" ]]; then
         local ws_id
@@ -772,6 +828,7 @@ run_space_agent() {
                 '[.result.agents[] | select(.workspace_id==$ws and .agent=="claude")]
                  | (map(select(.name==$n)) + .) | first(.[] | .pane_id) // empty')
         if [[ -n "$agent_pane" ]]; then
+            (( ${#WT_ADD_DIRS[@]} )) && echo "wt: claude already runs in $session — --add-dir is ignored (only applies on start; /add-dir in the session or --fresh after closing it)" >&2
             status=$(agent_status "$agent_pane")
             case "$status" in
                 idle|done) ;;
@@ -845,6 +902,6 @@ case "${1:-}" in
     testdb) shift; cmd_testdb "$@" ;;
     ls) cmd_ls ;;
     "") cmd_switch ;;
-    -h|--help) sed -n '3,76p' "$0" | sed 's/^# \{0,1\}//' ;;
+    -h|--help) sed -n '3,86p' "$0" | sed 's/^# \{0,1\}//' ;;
     *) die "unknown command: $1 (use add, rm, main, back, agent, lead, testdb, ls or no argument)" ;;
 esac

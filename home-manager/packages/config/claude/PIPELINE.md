@@ -339,6 +339,10 @@ wartende), `wl RTM-xxxx` (Gate, nächste Schritte, letzte Log-Zeilen).
   Automatisierung, die `/lead` nutzt: startet Claude im Root-Pane des
   Spaces, wenn keiner läuft, oder spricht die laufende Session an.
   Verweigert, wenn der Worker arbeitet oder in einem Prompt hängt.
+  `wt agent --path <dir> --name <label> [--add-dir <dir>]…` macht dasselbe
+  für ein Verzeichnis außerhalb von `$WT_ROOT` (Haupt-Checkout, zweites
+  Repo), ohne Bootstrap-Prüfung; `--add-dir` geht an `claude --add-dir`.
+  `/work` bleibt im Haupt-Checkout bei assess.
 - Ich kann alles auch von Hand machen: `wt`, in den Space, `claude`, dann
   `/work RTM-xxxx`. `/work` liest immer `state.md` und `ticket.md`,
   deshalb ist egal, wer die Session gestartet hat.
