@@ -33,6 +33,7 @@ zurückgedreht) und RTM-3883 (neues API-Feld ohne Gate) sind die Belege.
 | A7 | Verhalten, das weder Ticket noch Code festlegen und das Nutzer sehen, ist eine `Produkt`-Frage |
 | A8 | Breite: so viel lesen, wie der Hergang braucht (das Subsystem, seine Aufrufer, seine Tests), kein Sweep über das Repo; dann schreiben. Was danach zählt, steht in `ticket.md`, nicht im Kopf; eine frische Session liest die Datei, nicht den Verlauf |
 | A9 | Ein Bug wird vor dem Bauen nachgestellt: die Kette bis zur Zeile, der konkrete Auslöser, die falsche Wirkung, der Test, der rot werden müsste. Ruht das Ticket auf einem Vorfall (Logzeile, Kibana-Fehler, „tritt auf"), liefert Tobias den Beleg: fertige Kibana-Abfrage oder Prod-SQL unter „Für Tobias · vor dem Bauen", dazu die Frage (`Daten`): A trotzdem bauen, weil die Lücke im Code steht · B zurück an den Ersteller mit den Belegen · C ins Team. Ein Bug, dessen Kette sich am Code nicht nachstellen lässt, ist eine `Lücke`, kein Bau |
+| A10 | `ticket.md ## Gleichlaufende Pfade` nennt jede Gruppe von Pfaden, die sich nach dem Ticket gleich verhalten müssen (gleicher Zweck, anderer Einstieg: direkt ↔ über Gateway, Controller ↔ Job, Treiber A ↔ Treiber B), mit `file:line` und dem, was gleich sein muss; auch Pfade, die der Branch sonst nicht anfasst. Ein Pfad steht dort nicht schon deshalb nicht, weil er „Code wie auf develop" ist |
 
 ## L · Der Loop (Implementer → Refactorer → Logik-Review)
 
@@ -44,6 +45,8 @@ zurückgedreht) und RTM-3883 (neues API-Feld ohne Gate) sind die Belege.
 | L4 | Der Logik-Review ist lesend: jedes DoD-Item hat einen Test mit Nachweis (ein DoD-Item „nur manuell geprüft" ist `major`, auch wenn der Implementer es als Abweichung gemeldet hat), die im Brief benannten Testdateien der berührten Klassen und ihrer Aufrufer sind grün (selbst gelaufen, keine Verzeichnisse, keine Suite), Fehlerszenarien sind als Kette von außen nach innen belegt |
 | L5 | Der Loop endet, wenn der Logik-Review keinen Befund der Schwere `major` oder `blocker` offen hat; `minor` geht als Hinweis mit. Befunde gehen an den Implementer (fortgesetzt), dann Refactorer (fortgesetzt, nur das Delta), dann Logik-Review (fortgesetzt). Nach drei Durchläufen `ESK` |
 | L6 | Die Commits folgen C1–C5; die Zurückweisung eines Befunds (`zurückgewiesen: <Beleg>`) entscheidet der Orchestrator am Code, nicht ein weiterer Agent |
+| L7 | Geschwister-Check bei jedem Fix: Bevor der Autor (Implementer, Refactorer, Orchestrator) einen Befund oder eine Nacharbeit fixt, sucht er dieselbe Ursache per grep in allen Pfaden der Gruppe aus `## Gleichlaufende Pfade` und fixt sie überall. Lässt er einen Pfad aus, nennt er ihn mit Grund (`Geschwister: <Pfad> · gefixt` bzw. `· ausgelassen: <Grund>`); „nicht im Diff" oder „Code wie auf develop" ist kein Grund. Findet er dieselbe Ursache in einem Pfad, der nicht in der Liste steht, ist das eine Frage an Tobias (Scope-Regel), kein stiller Fix und kein stilles Auslassen |
+| L8 | Der Logik-Review prüft pro Befund der Runde, ob er in allen Pfaden seiner Gruppe erledigt ist; ein Pfad der Gruppe, in dem dieselbe Ursache noch steckt, ist ein eigener Befund mit derselben Schwere, auch wenn die Zeile nicht im Diff liegt |
 
 ## C · Commits (Tobias' Vorgabe vom 2026-10-07)
 
@@ -62,10 +65,10 @@ Body, kein Trailer (`.claude/rules/commit-messages.md`).
 
 | Nr | Regel |
 |---|---|
-| V1 | Zwei Reviewer, blind zueinander, identischer Brief, jeder der ganze Stand gegen Regeln und Logik; keine Aufteilung nach Dateien oder Themen |
+| V1 | Zwei Reviewer, blind zueinander, identischer Brief, jeder der ganze Stand gegen Regeln und Logik; keine Aufteilung nach Dateien oder Themen. Zum Stand gehören die Pfade aus `## Gleichlaufende Pfade`: ein Unterschied zwischen ihnen, den weder Ticket noch `## Entscheidungen` begründen, ist ein Befund |
 | V2 | Der Orchestrator führt zusammen (gleiche Stelle und gleiche Behauptung → ein Befund, Zähler n/2 als Information) und widerlegt selbst am Code; er lässt nie einen Befund fallen, weil nur einer ihn sah |
 | V3 | Befangenheit: einen `scope`-Befund weist er nur mit einer Ticket-Stelle zurück, nie mit seiner eigenen `ticket.md`; ein Konflikt zwischen beiden Reviewern und seiner Widerlegung geht als offene Frage in die `handover.md` |
-| V4 | `minor` ohne Verhaltensänderung (Name, Import, Assertion, Reihenfolge) fixt er selbst, lässt PHPStan, Pint und die berührten Tests laufen und faltet die Änderung in den zugehörigen Commit (C3); `major` und `blocker` gehen als Befunde in den Loop (ein weiterer Durchlauf, zählt nicht gegen L5) |
+| V4 | `minor` ohne Verhaltensänderung (Name, Import, Assertion, Reihenfolge) fixt er selbst, lässt PHPStan, Pint und die berührten Tests laufen und faltet die Änderung in den zugehörigen Commit (C3), nach dem Geschwister-Check aus L7; `major` und `blocker` gehen als Befunde in den Loop (ein weiterer Durchlauf, zählt nicht gegen L5) |
 | V5 | Danach Voll-Review erneut mit denselben Reviewern über den ganzen Stand; Ende, wenn kein `major`/`blocker` offen ist; nicht gefixte `minor` stehen als Hinweise in der `handover.md`. Nach zwei Runden `ESK` |
 
 ## Schwere

@@ -26,6 +26,10 @@ jira_status: <Status aus Jira>
 - in: <…>
 - out: <…, je mit Grund; auch Geschwister-Stellen mit demselben Muster, die das Ticket nicht nennt>
 
+## Gleichlaufende Pfade
+
+- <Pfade, die sich nach dem Ticket gleich verhalten müssen, je Gruppe eine Zeile: `Klasse::methode` (`file:line`) ↔ `Klasse::methode` (`file:line`) · was gleich sein muss (z. B. „KT hinzufügen direkt ↔ über TI-Gateway · Nachfrage nach dem Hinzufügen, Umgang mit nur gespeicherten KTs"). Auch Pfade, die der Branch sonst nicht anfasst. Keine Gruppe → „keine">
+
 ## Einstieg und Hinweise
 
 - <Die 3–6 Stellen, an denen die Arbeit beginnt, `file:line`, je ein Halbsatz warum>

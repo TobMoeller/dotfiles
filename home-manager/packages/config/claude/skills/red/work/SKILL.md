@@ -107,8 +107,11 @@ Gates (ids as used in `gate_id:` and in `wl`):
   **one** call: `wl-write befund <TICKET> add <phase> -- <Schwere> "<Quelle>"
   "<Befund>" -- <Schwere> "<Quelle>" "<Befund>" …` → one Id per line, in
   order. From then on it is addressed by its Id: in the
-  implementer's brief (`B07 · major · <Text> · <Korrektur>`), in its answer
-  (`umgesetzt` or `zurückgewiesen: <Beleg>`), in the re-review
+  implementer's brief (`B07 · major · <Text> · <Korrektur> · Geschwister:
+  <die Pfade seiner Gruppe aus ticket.md ## Gleichlaufende Pfade, oder
+  „keine">`), in its answer (`umgesetzt` with one `Geschwister: <Pfad> ·
+  gefixt|ausgelassen: <Grund>` per path, L7, or `zurückgewiesen: <Beleg>`),
+  in the re-review
   (`erledigt`/`offen`). Status via `wl-write befund <TICKET> set
   B07[,B08,…] <status> [<wer/was>]`; statuses: `offen`, `umgesetzt`,
   `zurückgewiesen`, `widerlegt`, `gefixt (Orchestrator)`, `Hinweis`.
@@ -226,7 +229,7 @@ in plain text and stop.
 | `status` | `wl <TICKET>` output. Nothing else. |
 | `park <Notiz>` | `phase: parked`, note into `## Nächster Schritt`, log line. Stop. |
 | `redo <phase>` | `phase` back to that phase, `gate: none`, `round` reset, log why. `redo build` keeps the tree and continues the implementer with „Checks erneut laufen lassen" (the usual case after a Test-DB blocker); `redo review` → `round: 1`, fresh full reviewers. Continue. |
-| `nacharbeiten <Notiz>` | Only in `accept`/`done`: the note is registered as a Befund (`Quelle Tobias`, severity `major`, the note verbatim plus your `file:line` and Korrektur from reading the diff), `phase: build`, `round +1`, log line; the loop runs one round with it (implementer, refactorer, logik; the changes are folded into the existing commits, §0), then **review** with the same full reviewers over the whole state, then accept again. A Tobias note never counts against the loop's three-round limit. `nacharbeiten siehe PR` → read his PR comments (`list_gitea_pull_request_comments`, `list_gitea_pull_request_reviews`), each unresolved one is part of the note; never reply, resolve or react. Continue. |
+| `nacharbeiten <Notiz>` | Only in `accept`/`done`: the note is registered as a Befund (`Quelle Tobias`, severity `major`, the note verbatim plus your `file:line`, Korrektur and `Geschwister:` from reading the diff and `## Gleichlaufende Pfade`), `phase: build`, `round +1`, log line; the loop runs one round with it (implementer, refactorer, logik; the changes are folded into the existing commits, §0), then **review** with the same full reviewers over the whole state, then accept again. A Tobias note never counts against the loop's three-round limit. `nacharbeiten siehe PR` → read his PR comments (`list_gitea_pull_request_comments`, `list_gitea_pull_request_reviews`), each unresolved one is part of the note; never reply, resolve or react. Continue. |
 | `commits manual` · `commits auto` | Tobias' commit-mode decision: set `commits:`, log line. Applies from the next round. Then as *(none)*. |
 | anything else while `gate: open` | The answer to the open gate (its row above). A decision is handled per §4a, `gate: passed` once every question is decided, continue. A `<n>: <Text>` that is not one of the offered options (context, a correction, a question back) is still about question n: a decision or a Rückfrage, never rejected for its form. With `discussion:` set, plain text typed in this pane is a discussion message. |
 | anything else while `gate: none` | Not a valid mode: print the state line and stop. |
@@ -309,10 +312,11 @@ it is what every agent and every later session reads.
    is a `Lücke`, not a build. RTM-3836: two months of Kibana held no
    occurrence of the cited error; the fix stood on the code gaps alone,
    and that should have been decided before the build, not after it.
-4. **Check completeness** against `kriterien.md` A1–A7: every claim of the
+4. **Check completeness** against `kriterien.md` A1–A10: every claim of the
    ticket verified at the code (a refuted one is a `Lücke`, never a silent
    correction); every SOLL statement has a testable criterion; siblings
-   swept; data assumptions named; every needed change to shared code, an
+   swept; paths that must behave alike listed under `## Gleichlaufende
+   Pfade` (A10); data assumptions named; every needed change to shared code, an
    API contract or data is a question or an `Umbau` hint; undefined
    user-visible behaviour is a `Produkt` question. Classes: `Lücke`
    (ticket leaves something open or contradicts itself or the code),
@@ -386,7 +390,10 @@ it is what every agent and every later session reads.
     Implementer).
   - `BEFUNDE` (round ≥ 2) → `umgesetzt` into the register;
     `zurückgewiesen` → you decide (§0), `bestätigt` → back to the
-    implementer once in the same round.
+    implementer once in the same round. A `umgesetzt` without its
+    `Geschwister:` lines, or with an `ausgelassen` whose reason is „nicht
+    im Diff" or „Code wie auf develop", is not done: back to the
+    implementer in the same round (L7).
   - `frage` → write the question into `ticket.md ## Fragen` yourself (you
     have the context; the implementer's `FRAGE:` block is the material),
     hard gate `FRAGEN` (phase stays `build`, the tree stays, nothing is
@@ -434,7 +441,9 @@ it is what every agent and every later session reads.
   classes and their direct callers that you name after a grep; never a
   directory, never „alle Tests unter …" (RTM-3836 round 2 ran 1,700 tests
   because the brief said directories). Round ≥ 2: the Ids it raised with
-  the implementer's answers and the round's commits. Parse the findings,
+  the implementer's answers and the round's commits, and the instruction
+  to check each Id in every path of its group (L8), the test files of
+  those paths included. Parse the findings,
   `DOD`, `TESTS`.
   - Register every finding (§0, Quelle `Logik r<n>`). Re-review: `erledigt`
     → `umgesetzt`; `offen` stays.
