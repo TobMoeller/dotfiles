@@ -386,6 +386,14 @@ Was der Lead bei „done" nachprüft, bevor er es mir meldet: Commits im
 `state.md` in Gitea (offen, nicht gemergt). Ein Worker-Bericht ist eine
 Behauptung.
 
+Verbesserungen an der Pipeline selbst (Skills, Agents, Hooks, Scripts)
+setzt keine Session nebenbei um. Sie meldet sie dem Lead (Anlass,
+Vorschlag, Dateien), der trägt sie in `work-log/tooling/backlog.md` ein und
+legt sie mir als Offenen Punkt vor. Was ich freigebe, baut die
+Tooling-Session im Dotfiles-Repo (`wt agent --path
+~/code/tobmoeller/dotfiles --name tooling`), committet und meldet sich beim
+Lead; pushen mache ich. Ablauf im Skill `tooling`.
+
 ## Stolpersteine
 
 - **Worker starten in `acceptEdits` statt `auto`:** Claude Code liest die

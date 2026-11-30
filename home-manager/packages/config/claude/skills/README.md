@@ -29,7 +29,15 @@ skills/
     tickets/SKILL.md   # router to the team's ticket skills in ai-tooling (story, epic, bug, review, spec)
     worktree/SKILL.md  # ticket → branch name (repo rule) → `wt add` (space + docker/env bootstrap)
     worktree-move/SKILL.md # branch worktree ⇄ main checkout via `wt main` / `wt back`, session hand-over by resume
+    tooling/SKILL.md   # how changes to skills/agents/pipeline flow: report to lead → backlog → Tobias decides → tooling session builds
 ```
+
+**Changing the tooling itself** (any skill, agent, hook or the pipeline in
+this repo): sessions do not edit it on their own. They report the idea to
+the lead, the lead enters it in `work-log/tooling/backlog.md`, Tobias
+releases or rejects it, and the tooling session (`wt agent --path
+~/code/tobmoeller/dotfiles --name tooling`) builds the released entries.
+Details in `red/tooling/SKILL.md`.
 
 A skill directory may hold supporting files next to `SKILL.md` (templates,
 reference tables); the skill refers to them by their path next to itself.
