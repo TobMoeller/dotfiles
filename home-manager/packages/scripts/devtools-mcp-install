@@ -1,0 +1,85 @@
+#!/usr/bin/env bash
+# Installs a fixed copy of devtools-mcp under ~/.local/share/devtools-mcp/<version>/
+# and points the "current" symlink at it. Claude's MCP entry starts
+# current/dist/stdio.js, so building in the work checkout never reaches the
+# running sessions — only an explicit install does.
+#
+#   devtools-mcp-install checkout [<dir>]   copy the already built checkout (no build, no checkout change)
+#   devtools-mcp-install mcpb <file.mcpb>   unpack a release bundle
+#   devtools-mcp-install use <version>      switch current to an installed version
+#   devtools-mcp-install list               installed versions, current marked
+#   devtools-mcp-install check [<version>]  print the tool names the server serves
+#
+# New sessions pick up the switch; running sessions keep their process until restart.
+set -euo pipefail
+
+ROOT="$HOME/.local/share/devtools-mcp"
+CHECKOUT_DEFAULT="$HOME/code/redmedical/devtools-mcp"
+ENV_FILE="$HOME/.config/devtools-mcp/.env"
+
+die() { echo "devtools-mcp-install: $*" >&2; exit 1; }
+
+use_version() {
+    [[ -f "$ROOT/$1/dist/stdio.js" ]] || die "$ROOT/$1/dist/stdio.js fehlt"
+    ln -sfn "$1" "$ROOT/current"
+    echo "current → $1"
+}
+
+install_checkout() {
+    local src="${1:-$CHECKOUT_DEFAULT}"
+    [[ -f "$src/dist/stdio.js" ]] || die "$src/dist/stdio.js fehlt, erst im Checkout bauen"
+    local version
+    version=$(git -C "$src" describe --tags --always --dirty)
+    [[ "$version" == *-dirty ]] && echo "Achtung: Checkout hat offene Änderungen, dist/ passt evtl. nicht zum Commit" >&2
+    local dest="$ROOT/$version"
+    [[ -e "$dest" ]] && die "$dest existiert schon (use $version zum Umschalten)"
+    mkdir -p "$dest/mcpb"
+    cp -a "$src/dist" "$src/node_modules" "$src/package.json" "$src/package-lock.json" "$src/.env.example" "$dest/"
+    cp -a "$src/mcpb/manifest.json" "$dest/mcpb/"
+    use_version "$version"
+}
+
+install_mcpb() {
+    local bundle="${1:?mcpb <file.mcpb>}"
+    [[ -f "$bundle" ]] || die "$bundle nicht gefunden"
+    local version
+    version="v$(unzip -p "$bundle" manifest.json | jq -r .version)"
+    local dest="$ROOT/$version"
+    [[ -e "$dest" ]] && die "$dest existiert schon (use $version zum Umschalten)"
+    mkdir -p "$dest"
+    unzip -q "$bundle" -d "$dest"
+    # The bundle ships server/stdio.js; dist → server keeps the MCP entry path stable.
+    ln -s server "$dest/dist"
+    use_version "$version"
+}
+
+list_versions() {
+    local current
+    current=$(readlink "$ROOT/current" 2>/dev/null || true)
+    for d in "$ROOT"/*/; do
+        d=$(basename "$d")
+        [[ "$d" == current ]] && continue
+        [[ "$d" == "$current" ]] && echo "* $d" || echo "  $d"
+    done
+}
+
+check_tools() {
+    local entry="$ROOT/${1:-current}/dist/stdio.js"
+    [[ -f "$entry" ]] || die "$entry fehlt"
+    {
+        echo '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-06-18","capabilities":{},"clientInfo":{"name":"devtools-mcp-install","version":"0"}}}'
+        echo '{"jsonrpc":"2.0","method":"notifications/initialized"}'
+        echo '{"jsonrpc":"2.0","id":2,"method":"tools/list"}'
+        sleep 8
+    } | ENV_FILE_PATH="$ENV_FILE" timeout 15 node "$entry" 2>/dev/null \
+        | jq -r 'select(.id==2) | .result.tools[].name' | sort || true
+}
+
+case "${1:-}" in
+    checkout) shift; install_checkout "$@" ;;
+    mcpb)     shift; install_mcpb "$@" ;;
+    use)      shift; use_version "${1:?use <version>}" ;;
+    list)     list_versions ;;
+    check)    shift; check_tools "$@" ;;
+    *)        sed -n '2,13p' "$0" | sed 's/^# \{0,1\}//'; exit 1 ;;
+esac
