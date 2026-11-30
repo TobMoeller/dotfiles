@@ -48,6 +48,15 @@ or delete nothing.
   A violated repo rule is a strong reason but not a requirement; name the
   benefit in the finding. Never for pure preference without a benefit, and
   never for what Pint or PHPStan catch.
+- **Work-log references** (every mode): grep the added lines of the diff
+  for `contract`, `§[0-9]` and `\bB[0-9]{2}\b` (e.g. `git diff <base> |
+  grep -nE '^\+.*(contract|§[0-9]|\bB[0-9]{2}\b)'`). A comment, docblock,
+  test name or string that points to a work-log file (`ticket.md`,
+  `contract.md`, `handover.md`, `review.md`), one of its sections, a
+  finding Id or a gate decision is `minor`: the reader of the repo cannot
+  follow it. Korrektur: the information itself as a half-sentence, or drop
+  the reference. Domain words that merely contain the pattern (a
+  `Contract` class, a legal paragraph) are not findings.
 - On a re-review (the brief names a delta commit and the Ids you raised):
   answer per Id `B21 erledigt` or `B21 offen: <was fehlt>` first, then
   only findings the rework introduced.

@@ -44,6 +44,15 @@ project's own CLAUDE.md instead.
   name. Never ask me which session the lead is. Older `work-log-*` sessions in
   the list are yesterday's leads. Name not listed → say so in one line and go on.
 
+## What goes into the repo
+- Code comments, docblocks, test names, commit messages and PR texts explain
+  themselves from the repo alone. A colleague reading them has no access to
+  the knowledge vault.
+- No references to work-log files (`ticket.md`, `contract.md`,
+  `handover.md`, `review.md`), their sections (`§3`), register or finding
+  Ids (`B07`, `F3`) or gate decisions. If the reader needs the information,
+  write it out as a half-sentence in the text itself.
+
 ## Conventions
 <!-- Add cross-project preferences here as they come up. -->
 
