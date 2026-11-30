@@ -14,6 +14,12 @@ let
   ghostty-nixgl = pkgs.writeShellScriptBin "ghostty" ''
     exec ${nixGL}/bin/nixGLIntel ${pkgs.ghostty}/bin/ghostty "$@"
   '';
+
+  # LibrePods (AirPods battery, ANC/transparency, ear detection) is a Qt GUI,
+  # so it needs the same nixGL wrap as Ghostty. CLI launcher only.
+  librepods-nixgl = pkgs.writeShellScriptBin "librepods" ''
+    exec ${nixGL}/bin/nixGLIntel ${pkgs.librepods}/bin/librepods "$@"
+  '';
 in
 
 {
@@ -53,6 +59,7 @@ in
 
   home.packages = with pkgs; [
     ghostty-nixgl   # nixpkgs Ghostty wrapped with nixGL (see let block above)
+    librepods-nixgl # AirPods control, nixGL-wrapped (see let block above)
     # podman # requires uidmap on ubuntu
     # podman-compose
     # slirp4netns # required for podman networking
@@ -88,6 +95,24 @@ in
     Keywords=terminal;tty;pty;
     StartupNotify=true
     StartupWMClass=com.mitchellh.ghostty
+    Terminal=false
+  '';
+
+  # GNOME app-search launcher for LibrePods — same reasoning as Ghostty above:
+  # written to ~/.local/share/applications, Exec through the nixGL wrapper,
+  # icon as an absolute store path. File name matches the upstream entry
+  # (me.kavishdevar.librepods) so it shadows it if it ever becomes visible.
+  home.file.".local/share/applications/me.kavishdevar.librepods.desktop".text = ''
+    [Desktop Entry]
+    Version=1.0
+    Type=Application
+    Name=LibrePods
+    Comment=AirPods battery, noise control and ear detection
+    TryExec=${librepods-nixgl}/bin/librepods
+    Exec=${librepods-nixgl}/bin/librepods
+    Icon=${pkgs.librepods}/share/icons/hicolor/scalable/apps/librepods.svg
+    Categories=Audio;AudioVideo;Utility;Qt;
+    Keywords=airpods;bluetooth;headphones;
     Terminal=false
   '';
 
