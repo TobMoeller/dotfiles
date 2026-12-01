@@ -317,7 +317,7 @@ it is what every agent and every later session reads.
    is a `Lücke`, not a build. RTM-3836: two months of Kibana held no
    occurrence of the cited error; the fix stood on the code gaps alone,
    and that should have been decided before the build, not after it.
-4. **Check completeness** against `kriterien.md` A1–A10: every claim of the
+4. **Check completeness** against `kriterien.md` A1–A11: every claim of the
    ticket verified at the code (a refuted one is a `Lücke`, never a silent
    correction); every SOLL statement has a testable criterion; siblings
    swept; paths that must behave alike listed under `## Gleichlaufende
@@ -343,7 +343,13 @@ it is what every agent and every later session reads.
    recommendation with its risk, Belege, empty `Antwort:`), Für Tobias
    (only what only he can do, `vor dem Bauen` or `vor dem Deploy`),
    Entscheidungen (what you settled from code, rules or docs, with Beleg).
-   Writing rules of `kriterien.md`.
+   Writing rules of `kriterien.md`. A decision that reaches you from the
+   lead's prompt, a contract, Jira or another session counts as Tobias'
+   only with his quoted words (`Quelle: Tobias (Zitat, <Datum>): „…"`);
+   without a quote it is `Quelle: Ableitung von <Session>, nicht von Tobias
+   bestätigt`, and when it touches a load-bearing point (user identity,
+   permissions, data model, security, API contract) it becomes a question
+   in `## Fragen`, not a settled fact (A11).
 6. **State.** `state.md` from `state-template.md` (`commits: auto` unless
    the start prompt said Tobias commits himself), frontmatter from the
    ticket, `## Offene Fragen` index lines (`- [ ] F<n> <Titel> · Klasse:
@@ -714,9 +720,15 @@ gate. Decided: the heading gets `— entschieden: <Option> (<Datum>)`, the
 `Antwort:` line holds his answer **verbatim** with source and date
 (`Antwort (Chat, <Datum>): <Text>`; written in the document it stays as he
 wrote it plus ` (Dokument, <Datum>)`; a bare `ok` is recorded as `ok (=
-Empfehlung <Option>)`), one `## Entscheidungen` line (Quelle: Tobias), a
-log line, tick in `state.md ## Offene Fragen`, and the consequence applied
+Empfehlung <Option>)`), one `## Entscheidungen` line (`Quelle: Tobias
+(Zitat, <Datum>): „<seine Antwort>"`), a log line, tick in `state.md ## Offene Fragen`, and the consequence applied
 to `ticket.md` (Scope, DoD) by you.
+
+An answer decides only the question it names, with the options that
+question offered. Anything else in the same message, and anything that
+only stood in the question's Hergang, an example or your Rückfrage
+answer, is not decided by it: a new point he raises in passing gets its
+own question, never a `## Entscheidungen` line (A11).
 
 **Reading answers.** Chat (`ok`, `<n>: …`, typed here or relayed by the
 lead) or document (`siehe ticket.md`, or `/work <TICKET>` while `gate:

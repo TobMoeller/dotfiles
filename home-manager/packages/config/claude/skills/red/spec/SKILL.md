@@ -40,6 +40,7 @@ This is the core of the skill. Drive an iterative conversation:
 
 - Lead with a short **proposed shape** of the solution (the endpoints, the data model changes, the domain flow) so the user has something concrete to react to.
 - Surface the **real decisions** explicitly — the forks where more than one reasonable approach exists, the ambiguities in the ticket, the gaps between the design and what the backend currently supports. Ask about these directly; recommend an option, don't just enumerate.
+- An „ok" to the proposed shape settles only what you asked. Load-bearing points inside it (user identity and recognition, permissions, data model, security, API contract) each get their own numbered question; until the user answers that number they stay under **Assumptions**, labelled `Ableitung, nicht von Tobias bestätigt`. A decision recorded in the spec quotes the user's words with date.
 - Capture anything unresolved in **`open-questions.md`** rather than papering over it with an assumption. An assumption you do make goes in the spec under an explicit **Assumptions** heading.
 - Iterate until the user is satisfied the spec is implementation-ready. Re-read code as decisions firm up.
 

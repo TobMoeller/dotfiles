@@ -58,4 +58,4 @@ jira_status: <Status aus Jira>
 
 ## Entscheidungen
 
-- <YYYY-MM-DD> · <Entscheidung in einem Satz, mit Beleg> (Quelle: Tobias | Orchestrator | Implementer | Refactorer | Review)
+- <YYYY-MM-DD> · <Entscheidung in einem Satz, mit Beleg> (Quelle: Tobias (Zitat, <Datum>): „<Wortlaut>" | Ableitung von <Session>, nicht von Tobias bestätigt | Orchestrator | Implementer | Refactorer | Review)

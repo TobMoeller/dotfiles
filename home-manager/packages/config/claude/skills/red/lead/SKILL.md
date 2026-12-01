@@ -91,8 +91,12 @@ Per ticket, in the given order:
    focus. Note the `<repo>/<branch-dir>` it prints.
 2. **Worker.** `wt agent <repo>/<branch-dir> [--resume|--fresh] -- /work
    <TICKET>` (fresh/resume per the table below; a decision Tobias gave goes
-   into the prompt as a second sentence in plain German, „Tobias committet
-   selbst" when he said so). The worker reports back by message when it
+   into the prompt as a second sentence, as his quoted words with date —
+   `Tobias (Zitat, <Datum>): „…"` — „Tobias committet selbst" when he said
+   so). Something another session told you he decided, without his words,
+   goes in as `Ableitung von <Session>, nicht von Tobias bestätigt`, or
+   first to him as an Offener Punkt when it is load-bearing (user
+   identity, permissions, data model, security, API contract). The worker reports back by message when it
    reaches a gate. A ticket without a question, Umbau hint or blocking
    task runs from the analysis to the `PR` gate without a stop.
 3. A `wt: worker is …` error means the worker was busy: report it, do not
@@ -156,7 +160,12 @@ If Tobias answers a gate **here** anyway (he is in this space and says
 „RTM-4100 ok" or „1: B für 4100"), relay it exactly as `/work <TICKET>
 <Antwort>` via `SendMessage` to the worker's `session_name`, with
 `notify_when_idle: true`, and say that follow-ups to that question are
-better asked in the worker's space. Never answer a question back yourself,
+better asked in the worker's space. His „ok" answers only the question
+or Offener Punkt it names; an assumption that stood in a worker's
+explanation or a notice is not decided by it, and you never pass it on
+as his decision. Relaying between sessions (a contract or analysis
+session to a worker, a worker to the backlog): his words quoted, your own
+reading marked `Ableitung von <Session>, nicht von Tobias bestätigt`. Never answer a question back yourself,
 never read `ticket.md` to explain a worker's gate.
 - **A worker's „done" is a claim, not a fact.** Before you report a ticket
   as done, check: `git -C <worktree> log --oneline -3` shows the commits
