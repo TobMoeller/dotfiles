@@ -26,9 +26,7 @@
     "deny": [
       "Read(~/.ssh/**)",
       "Read(.env)",
-      "Read(.env.*)",
       "Read(**/.env)",
-      "Read(**/.env.*)",
       "Bash(sudo:*)",
       "Bash(find * -exec *)",
       "Bash(find * -execdir *)"

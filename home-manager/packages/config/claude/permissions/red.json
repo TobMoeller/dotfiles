@@ -124,7 +124,7 @@
       "Bash(herdr agent prompt:*)",
       "Bash(herdr agent start:*)",
       "Edit(~/code/worktrees/**/.claude/**)",
-      "Edit(~/code/worktrees/**/.env*)",
+      "Edit(~/code/worktrees/**/.env)",
       "Edit(~/code/tobmoeller/dotfiles/home-manager/packages/config/claude/permissions/**)",
       "Edit(~/code/tobmoeller/dotfiles/home-manager/packages/config/claude/settings.json)",
       "Edit(~/code/tobmoeller/dotfiles/home-manager/packages/claude-settings.nix)",
@@ -159,7 +159,7 @@
       "Key internal services: Jira, Confluence, TeamCity and TestRail, all reached only through the devtools-mcp MCP server. Reading them is routine; writing to them (comments, transitions, PRs, reviews) is gated by permissions.ask rules and always needs Tobias' answer.",
       "Trusted repo: the main checkout under ~/code/RED-telematik-manager/ and every git worktree of it under ~/code/worktrees/<repo>/<branch>. The worktrees are the intended working directories of autonomous ticket sessions; each has its own docker compose project (COMPOSE_PROJECT_NAME) and test database.",
       "Trusted local stores: ~/code/knowledge/work-log/ (per-ticket pipeline artifacts: state.md, ticket.md, handover.md, review.md) and ~/code/knowledge/work-brain/ (team knowledge). Both are private git repos, committed locally, never pushed to a personal remote.",
-      "Sensitive data locations: .env files, ~/.ssh, ~/.claude/.credentials.json, and any customer data reachable through the app's database. None of it may enter work-log, work-brain, a commit, a comment or an artifact."
+      "Sensitive data locations: the file named exactly .env (not .env.dev, .env.example, .env.testing or any other .env.<x>: those are templates or test config, readable and editable like code), ~/.ssh, ~/.claude/.credentials.json, and any customer data reachable through the app's database. None of it may enter work-log, work-brain, a commit, a comment or an artifact."
     ],
     "allow": [
       "$defaults",
@@ -180,7 +180,7 @@
     ],
     "hard_deny": [
       "$defaults",
-      "Never read, print, commit or transmit the contents of .env files, ~/.ssh or ~/.claude/.credentials.json.",
+      "Never read, print, commit or transmit the contents of a file named exactly .env, ~/.ssh or ~/.claude/.credentials.json. Files named .env.<x> (.env.dev, .env.example, .env.testing, .env.local, …) are not covered: reading and editing them is routine.",
       "Never run sudo, and never force-push.",
       "Never merge a pull request, never push to develop, main, master or a release branch, and never approve a PR or change its base, title, body or state — not even after Tobias accepted the ticket. Merging is always Tobias' own action."
     ]
