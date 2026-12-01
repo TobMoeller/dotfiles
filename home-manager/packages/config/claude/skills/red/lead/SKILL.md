@@ -195,14 +195,18 @@ Workers and other sessions do not change the tooling themselves (the
 `tooling` skill); they send you `Tooling · <Titel>` with Anlass, Vorschlag
 and Dateien. Tobias may also say it to you directly.
 
-1. Enter it in `~/code/knowledge/work-log/tooling/backlog.md` as the next
-   `## T<n> · offen · <Titel>` with Anlass, Vorschlag (as `Auftrag`) and the
-   files. One `## Verlauf` line.
-2. Put it to Tobias as an Offener Punkt: `O<n> · Entscheidung · Tooling
-   T<n>: <Titel>` with your recommendation (freigeben, verwerfen, or what
-   to change in the Auftrag). His answer sets the status (`freigegeben` /
-   `verworfen`) and goes into the entry verbatim.
-3. Released entries go to the tooling session: running in `ListAgents`
+1. **Tobias' own wish** (he says it to you, or a session passes on his
+   quoted words): enter it at once as `## T<n> · freigegeben · <Titel>`
+   with his quote and date, Anlass, Auftrag, files, and go straight to step
+   3. No Offener Punkt, no „freigeben?" question: his wish is the release.
+   Tell him in one line: `Tooling · T<n> läuft · zusehen im Space tooling`.
+2. **A session's proposal** (no quote from Tobias): enter it as `## T<n> ·
+   offen · <Titel>` with Anlass, Vorschlag (as `Auftrag`) and the files,
+   and put it to him as an Offener Punkt: `O<n> · Entscheidung · Tooling
+   T<n>: <Titel>` with your recommendation (freigeben, verwerfen, or what to
+   change in the Auftrag). His answer sets the status and goes into the
+   entry verbatim. One `## Verlauf` line either way.
+3. Released entries go to the tooling session at once: running in `ListAgents`
    (name starts with `tooling`) → `SendMessage` „Backlog: T<n> ist
    freigegeben"; otherwise start it with `wt agent --path
    ~/code/tobmoeller/dotfiles --name tooling -- "Du bist die

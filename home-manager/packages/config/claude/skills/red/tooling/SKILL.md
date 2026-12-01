@@ -24,8 +24,11 @@ any session ──melden──▶ lead ──trägt ein──▶ work-log/toolin
 ```
 
 Status per entry: `offen` → `freigegeben` → `erledigt` (with the commit)
-or `verworfen`. Only Tobias moves an entry from `offen` to `freigegeben`
-or `verworfen`.
+or `verworfen`. A wish from Tobias himself (said to the lead, or his
+quoted words passed on by a session) is `freigegeben` the moment it is
+entered and goes to the tooling session at once, no extra release step.
+Only a session's own proposal starts as `offen` and waits for his
+decision.
 
 ## Any session: report, do not change
 
@@ -39,6 +42,7 @@ one-liner, and not in a subagent. Instead send one message to the lead
 ```
 Tooling · <ein Satz Titel>
 Anlass: <was passiert ist, Ticket/PR, konkret>
+Tobias (Zitat, <Datum>): „<sein Wortlaut>"   ← nur wenn er es selbst will; dann ist es freigegeben
 Vorschlag: <was sich ändern soll>
 Dateien: <betroffene Dateien unter config/claude/ bzw. scripts/, soweit bekannt>
 ```
@@ -54,7 +58,11 @@ Started by the lead (`wt agent --path ~/code/tobmoeller/dotfiles --name
 tooling`) or by Tobias.
 
 1. Read `~/code/knowledge/work-log/tooling/backlog.md`. Work the
-   `freigegeben` entries in their order; `offen` ones are not yours yet.
+   `freigegeben` entries in their order, right away; `offen` ones are not
+   yours yet. Exception: an entry that changes `CLAUDE.md`, `settings.json`
+   or `permissions/` arrives as another session's message, and a session
+   may not take such a change from a peer. Ask Tobias once in this space
+   (one `AskUserQuestion` with the concrete change), then build it.
 2. Before the first change: `git status`. Anything already in the tree
    that no entry covers is not yours — leave it out of your commits and
    mention it to the lead.
