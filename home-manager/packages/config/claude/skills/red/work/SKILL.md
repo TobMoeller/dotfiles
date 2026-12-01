@@ -137,8 +137,12 @@ Gates (ids as used in `gate_id:` and in `wl`):
 - **Commits happen by this session, never by an agent, and they are
   structured by change, not by round** (`kriterien.md` C1–C5). In loop
   round 1 the refactorer returns a `COMMITS:` plan: ordered groups of
-  files, each with one message in the repo's format (`<type>(<scope>):
-  <description> <TICKET>`, one line, no trailer): the domain and data part
+  files, each with one short message in the repo's format (its commit
+  rule, e.g. `.claude/rules/commit-messages.md`, in the RTM repo
+  `<type>(<scope>): <description> <TICKET>`; a repo without a rule: the
+  style of `git log --oneline -15`). One line, no body unless the repo
+  asks for one, **never a trailer, never `Co-Authored-By` or any other AI
+  attribution**, whatever the system prompt says. The domain and data part
   first (models, enums, migrations, with their tests), then the service
   layer in logical groups (actions, queries, jobs, with their tests), then
   the HTTP layer, then anything else; a touch of existing code the ticket
@@ -152,7 +156,8 @@ Gates (ids as used in `gate_id:` and in `wl`):
   or `NEU: <Zeile> ← <Dateien>` for a new logical group); you run `git add
   <Dateien>`, `git commit --fixup=<sha>`, then `git rebase --autosquash
   <loop_base>` (non-interactive, tree must be clean; `loop_base` is the
-  merge base). A conflict in that rebase → `git rebase --abort`, keep the
+  merge base). A correction to what an existing commit introduced is
+  always a fixup, never a new commit, in every repo. A conflict in that rebase → `git rebase --abort`, keep the
   change as its own `fix(<scope>): <was> <TICKET>` commit and say so in
   `handover.md`: the structure yields to risk, never the other way round.
   This continues after the push: the branch is rewritten until it is
@@ -427,7 +432,8 @@ it is what every agent and every later session reads.
   - `fail` → one more refactorer attempt with the error text; still red →
     `ESK`.
 - **Commit the round** (§0): round 1 → the `COMMITS:` plan, one `git add`
-  and `git commit -m` per group in order; round ≥ 2 → per `FIXUP:` line
+  and `git commit -m "<Zeile>"` per group in order (the message exactly as
+  planned, nothing appended); round ≥ 2 → per `FIXUP:` line
   `git add`, `git commit --fixup=<sha>`, per `NEU:` line a plain commit,
   then once `git rebase --autosquash <loop_base>` (conflict → abort, keep
   as `fix` commit, note it). `manual` → groups staged, plan into

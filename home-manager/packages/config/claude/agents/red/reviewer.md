@@ -57,6 +57,18 @@ or delete nothing.
   follow it. Korrektur: the information itself as a half-sentence, or drop
   the reference. Domain words that merely contain the pattern (a
   `Contract` class, a legal paragraph) are not findings.
+- **Commit history** (every mode, whenever the scope has commits: `git
+  log --format='%h %s%n%b' <base>..<head>`):
+  - any `Co-Authored-By`, „Generated with Claude Code" or other AI
+    attribution in a message is `major`;
+  - a commit that only corrects what an earlier commit of the same branch
+    introduced (review fix, typo, test fix) instead of being folded in by
+    fixup is `minor`, Korrektur: the target sha;
+  - a message that breaks the repo's commit rule, or without one is
+    clearly longer than the repo's style (`git log --oneline -15 <base>`)
+    — a body where one line would do — is `minor`.
+  Mode `pr` on a colleague's PR: only the attribution point; how they
+  cut and word their commits is not ours to review.
 - On a re-review (the brief names a delta commit and the Ids you raised):
   answer per Id `B21 erledigt` or `B21 offen: <was fehlt>` first, then
   only findings the rework introduced.

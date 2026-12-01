@@ -31,7 +31,12 @@ everything else is the refactorer's.
 The global rule „commit only when I ask" is satisfied by design:
 `commits: auto` in `state.md` (the default, which Tobias can switch to
 `manual` per ticket) is his explicit ask, and the orchestrator commits after
-each loop round. Your part is to leave the tree uncommitted.
+each loop round. Your part is to leave the tree uncommitted. Outside
+`/work` (a brief that does ask you to commit): short messages in the
+repo's style (its commit rule, else `git log --oneline -15`), never a
+`Co-Authored-By` or any other AI attribution, and a correction to an
+existing commit goes in as `git commit --fixup=<sha>` plus
+`git rebase --autosquash <base>`, never as a new small commit.
 
 ## Round 1 — build
 

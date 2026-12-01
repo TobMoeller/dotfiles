@@ -58,8 +58,13 @@ zurückgedreht) und RTM-3883 (neues API-Feld ohne Gate) sind die Belege.
 | C4 | Das gilt bis zum Merge nach `develop`, auch nach dem Push; den Force-Push macht Tobias am PR-Gate |
 | C5 | Abgewichen wird nur, wenn der Fixup kompliziert oder riskant wird (Konflikt im Rebase): dann bleibt die Änderung ein eigener `fix`-Commit, und die `handover.md` sagt warum |
 
-Nachricht immer `<type>(<scope>): <description> <TICKET>`, eine Zeile, kein
-Body, kein Trailer (`.claude/rules/commit-messages.md`).
+Nach Logik geschnitten, wenige Commits, Nachbesserungen per Fixup (C2–C5)
+gilt in jedem Repo; die Schichtfolge aus C1 (Domain, Service-Layer, HTTP)
+nur, wo das Repo diese Schichten hat. Nachricht kurz, eine Zeile,
+kein Body, kein Trailer, nie `Co-Authored-By` oder eine andere
+KI-Attribution, im Format des Repos: seine Commit-Regel, im RTM
+`<type>(<scope>): <description> <TICKET>` (`.claude/rules/commit-messages.md`);
+ein Repo ohne Regel im Stil von `git log --oneline -15`.
 
 ## V · Voll-Review (zwei unabhängige Reviewer, der Orchestrator führt zusammen)
 

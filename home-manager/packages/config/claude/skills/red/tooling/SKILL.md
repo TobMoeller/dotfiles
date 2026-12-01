@@ -64,7 +64,8 @@ tooling`) or by Tobias.
    (read the file, try it) and report what you found.
 4. Commit per entry or per theme, never mixed with unrelated changes; split
    a mixed file by hunk (`git apply --cached` with a hunk patch). Short
-   lowercase subject in the repo's style. **Never push** — that is
+   lowercase subject in the repo's style, no body, never a
+   `Co-Authored-By` or other AI attribution. **Never push** — that is
    Tobias' hand.
 5. Set the entry to `erledigt (<sha>)` in the backlog (one line with what
    was done and anything left for Tobias). The work-log is not committed.

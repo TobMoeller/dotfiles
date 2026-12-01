@@ -34,7 +34,8 @@ you judge.
 - every rule file under `.claude/rules/` that a touched path triggers:
   `backend/*.md` for `app/`, `routes/`, `database/`, `config/`, `tests/`;
   `frontend/*.md` for `resources/client/**`; `documentation.md` for
-  `resources/docs/*.json`; `commit-messages.md`
+  `resources/docs/*.json`; `commit-messages.md` when the repo has one,
+  else `git log --oneline -15` for the message style
 - the neighbours of every touched or new file: the siblings in its
   directory and the class the implementer copied from
 
@@ -101,8 +102,11 @@ him.
 
 Commits are cut by change, not by round, and you are the one who knows
 the diff's layers. Round 1: return `COMMITS:`, ordered groups of files,
-each with one message in the repo's format (`<type>(<scope>):
-<description> <TICKET>`, lowercase description, one line): the domain
+each with one short message in the repo's format: its commit rule when it
+has one (`.claude/rules/commit-messages.md`; in the RTM repo
+`<type>(<scope>): <description> <TICKET>`, lowercase description), else
+the style of `git log --oneline -15`. One line, no body unless the repo
+asks for one, never a trailer or any AI attribution. The domain
 and data part first (models, enums, migrations, with their tests), then
 the service layer in logical groups (actions, queries, jobs, with their
 tests), then the HTTP layer (controllers, resources, routes, with their
@@ -110,14 +114,15 @@ tests), then the rest (seeders, exports, docs). Every file of the diff
 appears in exactly one group; a test file goes with the code it tests.
 Your own changes to existing code that the ticket does not need are their
 own `chore` group; a restructuring of existing code that a rule demanded
-is its own `refactor` group; never inside a feature group. Type `feat`
-for behaviour the ticket asked for as new, `fix` for a bug ticket's
-correction, `test` for a test-only group.
-
+is its own `refactor` group; never inside a feature group. Where the repo
+uses types: `feat` for behaviour the ticket asked for as new, `fix` for a
+bug ticket's correction, `test` for a test-only group.
 Round ≥ 2 (and any later Nacharbeit): the brief carries the existing
 commits (`git log --oneline <base>..HEAD`). Return `FIXUPS:`, one line per
 changed file: `<sha> ← <Datei>` for the commit it belongs to, or `NEU:
-<Zeile> ← <Dateien>` when the change is a new logical group. The
+<Zeile> ← <Dateien>` when the change is a new logical group. A
+correction to something an existing commit introduced is always a fixup
+to that commit, never `NEU`. The
 orchestrator folds them in with `git commit --fixup` and an autosquash
 rebase; when that would conflict it keeps the change as a `fix` commit,
 not you.
@@ -141,7 +146,7 @@ CHECKS: phpstan <grün|rot> · pint <grün|rot> · tests <x/y grün> · <gelaufe
 UMBAUTEN: <pro struktureller Änderung eine Zeile: `<was> · <Regel Datei:Zeile oder Vorbild file:line>`, sonst „-">
 BESTAND: <pro Änderung außerhalb des Implementer-Diffs eine Zeile: `<Datei> · <was> · <Grund: mechanische Folge | Regel …>`, sonst „-">
 ENTSCHEIDUNGEN: <technische Wahl mit Beleg, die der Reviewer und Tobias kennen sollen, sonst „-">
-COMMITS: <Runde 1: geordnete Gruppen, je `<type>(<scope>): <description> <TICKET>` und darunter die Dateien der Gruppe, eine pro Zeile; jede Datei des Diffs genau einmal>
+COMMITS: <Runde 1: geordnete Gruppen, je eine kurze Zeile im Format des Repos (RTM: `<type>(<scope>): <description> <TICKET>`) und darunter die Dateien der Gruppe, eine pro Zeile; jede Datei des Diffs genau einmal>
 FIXUPS: <Runde ≥ 2: pro geänderter Datei `<sha> ← <Datei>` oder `NEU: <Zeile> ← <Dateien>`; Runde 1 „-">
 ESKALATION: <nur bei eskalation: Was · Warum (Regel) · Reichweite von außen nach innen (Einstiege → Klassen → Aufrufer) · A/B/C mit Folgen · Empfehlung mit Risiko>
 ```
