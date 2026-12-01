@@ -10,6 +10,8 @@
 #   sudo                                   -> deny  (hard block)
 #   git push --force / -f / +ref           -> deny  (history rewrite on the remote)
 #   db:wipe                                -> deny  (drops a database, in any stack)
+#   git commit with Co-Authored-By: Claude
+#     or "Generated with Claude Code"      -> deny  (no AI attribution, ever)
 #   migrate:fresh                          -> ask   (drops and rebuilds a database;
 #                                                    routine for a worktree test DB,
 #                                                    fatal elsewhere — Tobias decides)
@@ -67,6 +69,7 @@ strip_data_heredoc() {
   printf '%s' "$out"
 }
 
+raw_command=$command
 command=$(strip_data_heredoc "$command")
 
 deny() {
@@ -95,6 +98,14 @@ has() { printf '%s' "$command" | grep -Eq "$1"; }
 
 if has '(^|[^[:alnum:]_])sudo([^[:alnum:]_]|$)'; then
   deny "Blocked by bash-guard.sh: \`sudo\` is not permitted."
+fi
+
+# AI attribution in a commit message (`-m`, or a heredoc body, which the
+# heredoc stripping above would hide, hence the raw command). A message read
+# from a file (`-F file`) is not seen here.
+commit='(^|[^[:alnum:]_])git([[:space:]]+-[Cc][[:space:]]*[^[:space:]]+)*[[:space:]]+commit([^[:alnum:]_-]|$)'
+if has "$commit" && printf '%s' "$raw_command" | grep -Eqi 'co-authored-by:.*(claude|anthropic)|generated with.*claude'; then
+  deny "Blocked by bash-guard.sh: no AI attribution in commit messages (Co-Authored-By: Claude, Generated with Claude Code). Drop the line and commit again."
 fi
 
 if has '(^|[^[:alnum:]_])db:wipe([^[:alnum:]_]|$)'; then
