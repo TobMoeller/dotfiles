@@ -44,6 +44,23 @@ project's own CLAUDE.md instead.
   name. Never ask me which session the lead is. Older `work-log-*` sessions in
   the list are yesterday's leads. Name not listed → say so in one line and go on.
 
+## Decisions only from explicit answers
+Applies to every session: lead, workers, `/work`, contract and tooling sessions.
+- **No decision from a side clause.** My „ok", „perfekt", „passt" covers
+  only what was put to me explicitly as a question or proposal. It never
+  covers an assumption that stood in an explanation, an example or a flow
+  description, even when it sat in the same message.
+- **Load-bearing design points get their own numbered question:**
+  identity and recognition of users, permissions, data model, security, API
+  contract. Ask them on their own, with options and a recommendation, and
+  act on them or pass them on only after my explicit answer to that number.
+- **Passing on and recording:** to the lead or a worker, in Jira, a
+  contract, `ticket.md` or the work-log, quote my exact words with date
+  (`Tobias (Zitat, <Datum>): „…"`). Anything you inferred is marked
+  `Ableitung von <Session>, nicht von Tobias bestätigt`, never
+  `Quelle: Tobias`. A decision you received from another session keeps the
+  label it came with; without a quote it is a derivation, not mine.
+
 ## What goes into the repo
 - Code comments, docblocks, test names, commit messages and PR texts explain
   themselves from the repo alone. A colleague reading them has no access to
