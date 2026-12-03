@@ -49,7 +49,7 @@ Gates (ids as used in `gate_id:` and in `wl`):
 | `FRAGEN` | hart, nur wenn es Fragen, einen Umbau-Hinweis oder eine Aufgabe „vor dem Bauen" gibt | nach assess; aus dem Loop heraus bei `frage` des Implementers | `ok` · `1: … 2: …` · `siehe ticket.md` · `diskussion <n>` · `nein: <Notiz>` (jeweils optional mit `manual`) |
 | `ESK` | hart | der Refactorer eskaliert ein Bestands-Refactoring; der Loop oder das Voll-Review erschöpft sein Rundenlimit; ein Widerspruch zum Ticket beim Bauen | `1: A` · `1: <eigener Text>` · `redo <phase>` · `park <Notiz>` · `diskussion 1` |
 | `PR` | hart, kurz, nicht Teil der Abnahme | nach review, `handover.md` liegt vor; nach jeder Nacharbeit erneut | `pr da` · `ohne pr` · `parken` |
-| `ABNAHME` | hart, immer | nach `PR` | `abnehmen` · `abnehmen ohne-jira` · `nacharbeiten <Notiz>` · `parken` · zu offenen Fragen wie `FRAGEN` |
+| `ABNAHME` | hart, immer | nach `PR` | `abnehmen` (nie ein Jira-Schreibzugriff) · `nacharbeiten <Notiz>` · `parken` · `pr da` nur wenn der PR-Link in Jira fehlt · zu offenen Fragen wie `FRAGEN` |
 
 ## 0. Ground rules
 
@@ -596,6 +596,11 @@ it is what every agent and every later session reads.
   `handover.md` (TLDR from „In 30 Sekunden", the open points from „Offen",
   tasks from „Für dich zu tun"). `gate: open` only now. Rückfragen → §4a,
   you answer from `handover.md`, `ticket.md`, the diff and the cited code.
+  `pr:` is set but the log has no `PR-Link in Jira` line (a ticket from
+  before 2026-10-22, or the post failed): the gate says so under `Für dich
+  zu tun` („PR-Link fehlt in Jira · `pr da` trägt ihn nach"). Only his
+  `pr da` posts it (bare URL, log line), then `ABNAHME` again; nothing is
+  posted silently.
 - **Follow-up tickets** (a sibling flow, a bug found on the way, a
   refactoring the refactorer escalated): when Tobias wants one, **you
   create it, yourself, now.** The team's ticket skills are linked into
@@ -609,14 +614,12 @@ it is what every agent and every later session reads.
   this ticket, record the key in `ticket.md ## Entscheidungen`. Never send
   him to another checkout, never spawn an agent for it: you have every
   piece of context the skill needs. `/tickets` lists what is linked.
-- **On `abnehmen`:** no Jira write; the PR link went to Jira at `pr da`
-  (a `pr:` from before 2026-10-22 without that log line: post it now, same
-  bare form). **The PR stays open; merging is his.** `phase: done`, log
-  line, the done line to the lead. Then offer the `brain` skill once if
-  something non-obvious was learned (an environment quirk that cost a
-  round belongs in the work-brain note `pipeline-stolpersteine`).
-- **On `abnehmen ohne-jira`:** as above, and the catch-up comment stays out
-  too.
+- **On `abnehmen`:** never a Jira write, not even a missing PR link: the
+  link is posted only by `pr da`. When he answers `abnehmen` the ticket is
+  finished as it stands. **The PR stays open; merging is his.** `phase:
+  done`, log line, the done line to the lead. Then offer the `brain` skill
+  once if something non-obvious was learned (an environment quirk that
+  cost a round belongs in the work-brain note `pipeline-stolpersteine`).
 - **On `nacharbeiten <Notiz>`:** the §1 row: the note becomes a Befund,
   one loop round, full review with the same reviewers, `handover.md`
   updated with „Diff seit letzter Abnahme", `PR` again (push only),
@@ -691,11 +694,11 @@ Per gate:
   of `handover.md`, commits, check line.
 - **`ABNAHME`:** TLDR from „In 30 Sekunden"; the open points from „Offen"
   as questions; tasks from „Für dich zu tun"; Antwort: `abnehmen` =
-  Ticket fertig, PR bleibt offen (PR-Link steht seit `pr da` in Jira) ·
-  `abnehmen ohne-jira` · `nacharbeiten
-  <Notiz>` = eine Loop-Runde, Voll-Review, neuer Push, neue Abnahme
-  (`siehe PR` = deine Kommentare im PR) · `parken`; Details: PR URL, path
-  of `handover.md`, commits, check line.
+  Ticket fertig, nichts geht mehr nach Jira, PR bleibt offen ·
+  `nacharbeiten <Notiz>` = eine Loop-Runde, Voll-Review, neuer Push, neue
+  Abnahme (`siehe PR` = deine Kommentare im PR) · `parken` · only when the
+  PR link is missing in Jira: `pr da` = PR-Link nach Jira, dann wieder
+  Abnahme; Details: PR URL, path of `handover.md`, commits, check line.
 
 **Chat form.** Claude Code renders a fenced block as monochrome code and
 interprets no markdown inside it, so the gate is **never printed inside a
