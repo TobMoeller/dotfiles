@@ -74,6 +74,11 @@ in
   home.file = {
     # ".screenrc".source = dotfiles/screenrc;
     ".ideavimrc".source = ./packages/config/ideavimrc;
+
+    # rv, the local review tool, straight from its debug build: every
+    # `cargo build` is live, and workers call it by name (permissions/red.json).
+    ".local/bin/rv".source = config.lib.file.mkOutOfStoreSymlink
+      "${config.home.homeDirectory}/code/tobmoeller/review/daemon/target/debug/rv";
   };
 
   # GNOME app-search launcher for Ghostty. NOTE: `xdg.desktopEntries` installs
