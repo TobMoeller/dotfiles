@@ -174,7 +174,7 @@ Example skeleton:
 
 ### 5c. Then one section per finding, in this exact shape
 
-```
+````
 ### F<n> · [blocker|major|minor|nit] Kurzer Titel
 
 - [ ] Erledigt: 
@@ -197,23 +197,20 @@ n. **Stelle:** <Die Zeile, an der es falsch abbiegt, und was dort konkret falsch
 Bewertung/Triage für uns. Beides kommt NICHT in den Gitea-Kommentar.)
 
 **Gitea-Kommentar (zum Kopieren):**
-> <Formuliert nach dem `/comment`-Skill im Modus `paste`: 1–3 Sätze, hart bei max. 4. Das
-> Problem in einem Satz, die Lösung nur, wenn sie nicht auf der Hand liegt. Fragen als Fragen,
-> ohne Hedge. Trivia mit "nit:". Optionales in einem Satz als Fakt ("Kein Muss."). Dubletten per
-> Link auf den ersten Kommentar statt Wiederholung. KEIN Marker, KEINE [major]/[minor]-Klammern,
-> KEINE F<n>-ID.>
+```
+<Rohtext im Gitea-Markdown, so wie er in Gitea stehen soll, formuliert nach dem `/comment`-Skill
+im Modus `paste`: 1–3 Sätze, hart bei max. 4. Bezeichner in `Backticks`. KEIN ">"-Zitat, KEIN
+Fett, KEIN Marker, KEINE [major]/[minor]-Klammern, KEINE F<n>-ID.>
 
-<NUR wenn der Punkt ohne eine tiefere Analyse (Cardinality, PromQL, Trade-offs …) nicht steht:
-NICHT in den kurzen Kommentar pressen, sondern als klar ALS KI ausgewiesenen, ausdrücklich
-optionalen Block anhängen:>
-
-> Laut KI, muss nicht übernommen werden:
-> <hier der Detailblock — gern mit Code/PromQL-Beispiel>
+<NUR wenn der Punkt ohne tiefere Analyse nicht steht, im SELBEN Block nach einer Leerzeile:>
+Laut KI, muss nicht übernommen werden:
+<Detail; enthält er selbst einen Codeblock, bekommt der äußere Block vier Backticks>
+```
 
 **Kontext (für dich, nicht zum Posten):**
 <knapp: Ursache, empfohlener Fix mit Vorbild im Code, Alternativen, Gegenfälle — mit file:line
 und ggf. Confluence-Doku; nur so lang wie nötig. Nichts wiederholen, was im Hergang steht.>
-```
+````
 
 Guidance for the parts:
 
@@ -222,8 +219,8 @@ Guidance for the parts:
 - **The Hergang in the chat is the same Hergang.** When Tobias asks „wo kommt F1 vor?", answer with the numbered steps from the file, not with a new summary; if the file's Hergang does not answer the question, the file is wrong and gets fixed first.
 - **Anchor a readability finding where the reader stumbles, not where the symbol is defined.** "I had to read this twice" is a statement about the *call site* — the method signature, the parameter name, the comparison you tripped over — so that is where the comment belongs, and the fix is almost always to rename the method or the parameter. Anchoring it at the definition of the constant or config key the code happens to read moves the comment away from the confusing line and proposes the wrong fix. Real case (RTM-3526): the review flagged the config keys `firmware_update_blackout_before_minutes` / `..._after_minutes` in `config/rtm.php`; the reviewer instead commented on the rule's private methods and their `$executeAt` parameter — and that is what got renamed.
 - **Precision over shorthand.** A comment is read by someone who sees only that line of the diff, not your review file. Name the object of every operation („den Firmware-Cache des Konnektors leeren", „die Tabelle leeren", „das Feld leeren"), never a bare verb or an umbrella noun. A term that stands for two different things in this change (one package deleted on secunet, the whole cache cleared on RISE, as in RTM-3692's „Cache-Leeren") is spelled out at every use with the variant it means; a shorthand you defined in your own status block does not exist for the reader. Same for „zurücksetzen", „aufräumen", „neu laden", „der Job", „der Status": say which.
-- **Gitea-Kommentar** — the copy-paste deliverable. **Load the `/comment` skill and write it in `paste` mode.** Its voice and hard rules apply in full: sober and direct, **one to three sentences**, the consequence in the first sentence, the fix only when it is not obvious, questions as plain questions without hedge words, no emoji, no dashes or colon lead-ins, at most two identifiers (one to locate, one for the replacement, using the real name of existing code such as `App\Service\Firmware\Sorts\VersionSort`). Prefix trivia with `nit:`, state optional/out-of-scope as a fact in one short sentence ("Kein Muss.", "Kann ein eigenes Ticket werden."). Cross-reference duplicates with a link. Never a `[major]`/`[minor]` tag or `F<n>` id in the comment, no marker in `paste` mode.
-- **Deeper analysis → `Kontext` first, attributed block second.** Do **not** inflate the short comment with technical reasoning. The analysis belongs in the `Kontext` block below. Only when the point cannot stand without it, append it as a clearly **AI-attributed, explicitly optional** block ("Laut KI, muss nicht übernommen werden:") after the short comment.
+- **Gitea-Kommentar** — the copy-paste deliverable. **Load the `/comment` skill and write it in `paste` mode.** Its voice and hard rules apply in full: sober and direct, **one to three sentences**, the consequence in the first sentence, the fix only when it is not obvious, questions as plain questions without hedge words, no emoji, no dashes or colon lead-ins, at most two identifiers (one to locate, one for the replacement, using the real name of existing code such as `App\Service\Firmware\Sorts\VersionSort`). Prefix trivia with `nit:`, state optional/out-of-scope as a fact in one short sentence ("Kein Muss.", "Kann ein eigenes Ticket werden."). Cross-reference duplicates with a link. Never a `[major]`/`[minor]` tag or `F<n>` id in the comment, no marker in `paste` mode. **Form per the comment skill's „Paste form": raw Gitea Markdown in one fenced code block, identifiers in backticks, never a `>` quote** — in `review.md`, `rereview.md` and whenever you show or rewrite a comment in the chat. We review a Gitea PR, so every copy text is ready for Gitea as it stands.
+- **Deeper analysis → `Kontext` first, attributed block second.** Do **not** inflate the short comment with technical reasoning. The analysis belongs in the `Kontext` block below. Only when the point cannot stand without it, append it as a clearly **AI-attributed, explicitly optional** block ("Laut KI, muss nicht übernommen werden:") after the short comment, inside the same code block.
 - **Kontext** — for the user's understanding, not for posting: the recommended fix with its precedent in the code, alternatives with their cost, counter-cases the same fix covers, what it would touch elsewhere, grounded in `file:line` and any relevant Confluence doc. The Hergang already holds cause, timing and consequence; do not restate them here. Keep it as short as the point allows.
 
 The severity tag (`[blocker|major|minor|nit]`) stays in the finding **title** as the rating — only keep it out of the pasted comment. It is your severity after refutation, not a reviewer's.
@@ -239,10 +236,10 @@ Match this register and length. The sober line is the target; the hedged, chatty
 No self-made abbreviations, in comments, Kontext blocks and Urteile alike: read `~/code/knowledge/work-brain/domain/glossar.md` before writing, use only the abbreviations listed there and spell everything else out (vKonnektor, never „RVK" or „VK").
 
 - Middleware/config no-op → *"Die Middleware hat keinen Effekt, die Liste in der Config ist statisch leer. Brauchen wir sie?"*
-- Duplicated construction → *"Die CollectorRegistry wird im MessageBrokerServiceProvider ein zweites Mal gebaut. Einmal als Singleton registrieren."*
-- Naming + concrete alternative → *"Das Label status bildet nur noch einen Zustand ab. Als Name passt `konnektor_registration_card_missing` ohne Label."*
-- Test placement → *"Die Tests unter Unit nutzen die Datenbank. Nach Feature verschieben."* (or, when genuinely unsure: *"Sind die Tests absichtlich unter Unit? Sie nutzen die Datenbank."*)
-- nit → *"nit: das ist ein Zähler, also Suffix _count."*
+- Duplicated construction → *"Die `CollectorRegistry` wird im `MessageBrokerServiceProvider` ein zweites Mal gebaut. Einmal als Singleton registrieren."*
+- Naming + concrete alternative → *"Das Label `status` bildet nur noch einen Zustand ab. Als Name passt `konnektor_registration_card_missing` ohne Label."*
+- Test placement → *"Die Tests unter `Unit` nutzen die Datenbank. Nach `Feature` verschieben."* (or, when genuinely unsure: *"Sind die Tests absichtlich unter `Unit`? Sie nutzen die Datenbank."*)
+- nit → *"nit: das ist ein Zähler, also Suffix `_count`."*
 - Deep AI suggestion (attributed, optional) → *"Histogram statt Gauge, dann lässt sich die Verteilung abfragen."* followed by *"Laut KI, muss nicht übernommen werden:"* and the detailed block.
 - Anti-pattern → *"Brauchen wir diese Middleware und den dazugehörigen Config Eintrag? In der Config ist es eine statische leere Liste, das hat also keinen Effekt."* and *"Ich glaube die Trennung wurde bisher nicht absolut konsistent durchgezogen …"* — hedged, indirect, twice as long as needed.
 

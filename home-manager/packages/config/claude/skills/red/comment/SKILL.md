@@ -24,6 +24,35 @@ Two delivery modes, set by the caller:
 
 If the caller does not say, assume `paste`.
 
+## Paste form (binding for every caller)
+
+A `paste` text is shown to the user, in a file (`review.md`, `rereview.md`)
+and in the chat alike, **only as raw text inside a fenced code block**, so
+it arrives in the terminal unrendered and goes into Gitea exactly as it
+stands:
+
+````
+```
+Die `CollectorRegistry` wird im `MessageBrokerServiceProvider` ein zweites
+Mal gebaut. Einmal als Singleton registrieren.
+```
+````
+
+- **Inside the block: Gitea Markdown of the comment as it should appear.**
+  Identifiers (class, method, config key, column, file) in single
+  backticks. No `>` quote, no bold or italics, no heading, no bullet
+  unless the content is a list. Never present a copy text as a `>` quote,
+  as italics or as loose prose, in any skill or agent.
+- **The optional block goes into the same code block**, after a blank
+  line: `Laut KI, muss nicht übernommen werden:` and the detail. One block
+  per comment, one copy action for the user.
+- **Code inside the comment** (a PromQL query, a snippet): a fenced block
+  in Gitea Markdown inside the text; the outer fence then uses four
+  backticks (` ```` `) so the inner one survives.
+- **Jira** (`jira-comment` in `paste` mode): same raw code block, the text
+  plain without Markdown, since Jira does not render it.
+- Labels like `**Gitea-Kommentar (zum Kopieren):**` stay outside the block.
+
 ## Voice
 
 The register is the user's own short comments, stripped of softeners: „Bleibt so,
@@ -65,7 +94,8 @@ stays English.
   One thought, one sentence, one full stop.
 - **No formatting:** no headings, no bold, no lists. Exception: the content *is* a
   list (tasks to tick off) or a replacement text the reader is meant to copy.
-  Code only when the reader should copy it.
+  Identifiers go in single backticks (Gitea renders them as code); a code
+  block only when the reader should copy it.
 - **At most two identifiers** (class, method, file, column, config key): one to
   locate the spot and, if the fix is a rename or an existing class to use, one for
   the replacement. Never test method names, line numbers or call chains. When
@@ -112,14 +142,15 @@ claims nothing beyond „done, can be checked".
 ## Templates
 
 All examples are fictional. `<…>` gets replaced, the rest is the template. The
-marker is shown for `post` mode and is dropped in `paste` mode.
+marker is shown for `post` mode and is dropped in `paste` mode. Each block is
+exactly the form the text is delivered in (see Paste form).
 
 **Review finding on code.** The problem in one sentence. A second sentence with
 the fix only if it is not obvious. Questions as questions, without accusation.
 
 ```
-each() überspringt hier Zeilen, weil dieselbe Spalte gefiltert und geändert wird.
-eachById() verwenden.
+`each()` überspringt hier Zeilen, weil dieselbe Spalte gefiltert und geändert wird.
+`eachById()` verwenden.
 
 _Written by AI_
 ```
@@ -138,14 +169,19 @@ _Written by AI_
 ```
 
 **Review finding with attributed deep-dive (`paste` mode).** Short comment, then
-the optional block.
+the optional block, both in one code block; four backticks outside because the
+detail carries its own code block.
 
-```
+````
 Histogram statt Gauge, dann lässt sich die Verteilung abfragen.
 
 Laut KI, muss nicht übernommen werden:
-<Detailblock, gern mit PromQL-Beispiel>
+<Detail in ein bis drei Sätzen>
+
+```promql
+<Beispiel-Query>
 ```
+````
 
 **Implemented differently.** First what applies now, then one sentence why not as
 asked.
@@ -234,41 +270,42 @@ _Written by AI_
 
 ## Before and after
 
-> Brauchen wir diese Middleware und den dazugehörigen Config Eintrag? In der
-> Config ist es eine statische leere Liste, das hat also keinen Effekt.
+Before: „Brauchen wir diese Middleware und den dazugehörigen Config Eintrag? In
+der Config ist es eine statische leere Liste, das hat also keinen Effekt."
 
 ```
 Die Middleware hat keinen Effekt, die Liste in der Config ist statisch leer.
 Brauchen wir sie?
 ```
 
-> Die `CollectorRegistry` wird im `MessageBrokerServiceProvider` quasi identisch
-> nochmal gebaut. Vielleicht wäre es besser, diese nur einmal als Singleton zu
-> definieren anstatt sie hier an die ServiceProvider-Instanz zu hängen.
+Before: „Die CollectorRegistry wird im MessageBrokerServiceProvider quasi
+identisch nochmal gebaut. Vielleicht wäre es besser, diese nur einmal als
+Singleton zu definieren anstatt sie hier an die ServiceProvider-Instanz zu
+hängen."
 
 ```
-Die CollectorRegistry wird im MessageBrokerServiceProvider ein zweites Mal
-gebaut. Einmal als Singleton registrieren.
+Die `CollectorRegistry` wird im `MessageBrokerServiceProvider` ein zweites
+Mal gebaut. Einmal als Singleton registrieren.
 ```
 
-> Sind die Tests bewusst in dem `Unit` Verzeichnis gelandet? Ich glaube die
-> Trennung wurde bisher nicht absolut konsistent durchgezogen …
+Before: „Sind die Tests bewusst in dem Unit Verzeichnis gelandet? Ich glaube die
+Trennung wurde bisher nicht absolut konsistent durchgezogen …"
 
 ```
-Die Tests unter Unit nutzen die Datenbank. Nach Feature verschieben.
+Die Tests unter `Unit` nutzen die Datenbank. Nach `Feature` verschieben.
 ```
 
-> nit: Hier wäre eventuell auch ein Name mit `_count` passender, oder?
+Before: „nit: Hier wäre eventuell auch ein Name mit _count passender, oder?"
 
 ```
-nit: das ist ein Zähler, also Suffix _count.
+nit: das ist ein Zähler, also Suffix `_count`.
 ```
 
-> Umgesetzt in `9385bda5e`: es gibt jetzt eine Gauge `..._expiration_status`,
-> deren Wert den Zustand kodiert — `1` = läuft bald ab, `2` = abgelaufen, aus dem
-> neuen Enum … Beide Alert-Regeln bleiben getrennt und lesen dieselbe Metrik …
-> Damit ist auch die Expression der Regel aus <Ticket> mitgeändert, die alte
-> Gauge gibt es nicht mehr — das betrifft PR <nr>. Ein neuer Collector-Test …
+Before: „Umgesetzt in 9385bda5e: es gibt jetzt eine Gauge ..._expiration_status,
+deren Wert den Zustand kodiert — 1 = läuft bald ab, 2 = abgelaufen, aus dem
+neuen Enum … Beide Alert-Regeln bleiben getrennt und lesen dieselbe Metrik …
+Damit ist auch die Expression der Regel aus <Ticket> mitgeändert, die alte
+Gauge gibt es nicht mehr — das betrifft PR <nr>. Ein neuer Collector-Test …"
 
 ```
 Eine Metrik mit Zustandswert, beide Alarme lesen sie. Die alte Metrik ist weg,
@@ -277,8 +314,8 @@ das betrifft auch PR <nr>.
 _Written by AI_
 ```
 
-> Gelöscht, bis auf zwei Zeilen an `execute()`: warum das Paket vor den Dateien
-> gelöscht wird (…). Wenn der Hinweis auch raus soll, nehme ich ihn mit.
+Before: „Gelöscht, bis auf zwei Zeilen an execute(): warum das Paket vor den
+Dateien gelöscht wird (…). Wenn der Hinweis auch raus soll, nehme ich ihn mit."
 
 The right action here was **no text**: delete the comment, set 👍. Whether the
 rest should go too is a question for the user, not for the PR.
@@ -297,6 +334,9 @@ Every point must hold, otherwise start over.
 8. No reasoning except for a deviation, a rejection or a consequence not visible in the diff?
 9. Not a follow-up to an earlier comment that was itself a follow-up?
 10. Language of the thread?
+11. `paste` mode: delivered as raw text in one fenced code block, Gitea
+    Markdown inside (identifiers in backticks), no `>` quote, the optional
+    KI block in the same block?
 
 ## Return to the calling skill
 
@@ -311,5 +351,7 @@ TEXT:
 <the finished text, with marker in post mode, empty for reaction/nothing>
 ```
 
+`TEXT` is the raw comment; in `paste` mode the caller shows it to the user
+in the Paste form above (one fenced code block), wherever it shows it.
 On `reaction` the caller sets 👍 on the named comment. On `nothing` the caller
 does nothing and records why in its own report.
