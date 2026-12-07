@@ -118,6 +118,22 @@ Scope, Fragen)     ein Commit pro Runde,             fixen, Größeres → Loop
    Prüfverlauf, Commits, PR-Titel. Dann Gate PR: ich pushe und lege den PR
    ohne Beschreibung an, der Worker prüft lesend. Dann ABNAHME.
 
+**Browser-Test, optional.** Kostet den Rechner eine laufende App, einen
+Frontend-Build und einen Browser, deshalb nie Routine. Der Worker prüft
+selbst, ob er sich lohnt (Frontend im Diff, ein Ablauf, der nur im Browser
+sichtbar wird: Login, Links, Weiterleitungen, Start der App), und bietet ihn
+im Gate PR mit einem Satz Begründung an; nur mein `browsertest` startet ihn
+(auch vorab als `/work <T> browsertest`, dann läuft er nach dem
+Voll-Review). Ablauf im Skill `browsertest`: `wt app up` startet die App
+des Worktrees auf seiner eigenen Datenbank (einfach per `artisan serve`;
+`--full` hinter Traefik mit Websocket und Keycloak; `--workers` zusätzlich
+mit Queues und Scheduler, immer nur ein Stack gleichzeitig), optional mit
+einem DB-Snapshot (`--data <name>`, gepflegt mit `wt app snapshot`);
+playwright-cli prüft die Fälle aus der DoD an URL, Anfragen und Text,
+Screenshots und `browsertest/protokoll.md` landen im Ticket-Ordner, `wt app
+down` räumt auf. Fehlgeschlagene Fälle sind Befunde (Quelle `Browser`) und
+gehen wie eine Nacharbeit durch den Loop.
+
 **Nacharbeit** ist immer dasselbe: meine Notiz wird ein Befund mit Id,
 eine Loop-Runde (Implementer, Refactorer, Logik), Voll-Review mit
 denselben Reviewern, Übergabe mit „Diff seit letzter Abnahme", Push, neue
@@ -159,7 +175,7 @@ und RTM-3883).
 |---|---|---|---|---|
 | **FRAGEN** | hart, nur wenn es Fragen, einen Umbau oder eine Aufgabe „vor dem Bauen" gibt | nach assess; aus dem Loop heraus bei einer fachlichen Frage des Implementers | die Fragen an mich, in einem Rutsch | `ok` (alles wie empfohlen) · `1: <Option oder eigener Text> 2: <…>` (abweichend, Rückfrage oder Kontext; Rest wie empfohlen) · `siehe ticket.md` · `diskussion <n>` · `nein: <Notiz>` · jeweils `manual` anhängen = ich committe selbst |
 | **ESK** | hart | der Refactorer eskaliert ein Bestands-Refactoring, ein Rundenlimit ist erschöpft, ein Widerspruch zum Ticket beim Bauen | die eine Frage oder „Wie weiter?" | `1: A` · `1: <eigener Text>` · `redo <phase>` · `park <Notiz>` · `diskussion 1` |
-| **PR** | hart, kurz, nicht Teil der Abnahme | nach review, `handover.md` liegt vor; nach jeder Nacharbeit erneut (dann nur Push) | nichts, ich pushe und lege den PR an | `pr da` (Worker prüft Branch und PR lesend, trägt `pr:` ein, postet beim ersten Mal den nackten PR-Link als Jira-Kommentar ohne Prompt, dann ABNAHME) · `ohne pr` · `parken` |
+| **PR** | hart, kurz, nicht Teil der Abnahme | nach review, `handover.md` liegt vor; nach jeder Nacharbeit erneut (dann nur Push) | nichts, ich pushe und lege den PR an | `pr da` (Worker prüft Branch und PR lesend, trägt `pr:` ein, postet beim ersten Mal den nackten PR-Link als Jira-Kommentar ohne Prompt, dann ABNAHME) · `ohne pr` · `parken` · `browsertest`, wenn der Worker ihn anbietet (Browser-Test vor dem Push, Funde gehen noch in den Loop) |
 | **ABNAHME** | hart, immer | nach PR | abnehmen oder zurückschicken | `abnehmen` (schreibt nie nach Jira, den PR-Link setzt nur `pr da`; der PR bleibt offen, mergen tue ich) · `pr da` nur wenn der Gate-Block meldet, dass der PR-Link in Jira fehlt · `nacharbeiten <Notiz>` (`siehe PR` = meine Kommentare im PR) · `parken` · offene Punkte wie bei FRAGEN |
 
 **Befund-Register.** Jeder Befund eines Reviewers und jede Nacharbeit-Notiz

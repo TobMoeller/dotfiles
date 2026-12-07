@@ -33,6 +33,7 @@
       "Bash(wt agent:*)",
       "Bash(wt lead:*)",
       "Bash(wt testdb:*)",
+      "Bash(wt app:*)",
       "Bash(git rebase --autosquash:*)",
       "Bash(git rebase --abort)",
       "ListAgents",

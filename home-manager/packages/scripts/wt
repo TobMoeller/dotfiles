@@ -33,6 +33,12 @@
 #                   once when the build starts. This is the only way the
 #                   pipeline's agents touch the test DB; it is allowlisted
 #                   as a whole.
+#   wt app up|down|status|snapshot <name>|dumps [<repo/branch-dir>] [...]
+#                   the worktree's running app for browser tests: simple
+#                   (artisan serve, own DB), --full (compose `app` behind
+#                   traefik) or --workers (plus queues and scheduler, one
+#                   worktree at a time); --data <name> loads a DB snapshot.
+#                   Details at the top of wt-app.sh.
 #   wt main [<repo/branch-dir>] [--keep-session] [--dry-run]
 #                   move a worktree's branch into the main checkout, then tear
 #                   the worktree down (default: the worktree you are in)
@@ -900,8 +906,13 @@ case "${1:-}" in
     agent) shift; cmd_agent "$@" ;;
     lead) shift; cmd_lead "$@" ;;
     testdb) shift; cmd_testdb "$@" ;;
+    app)
+        shift
+        # shellcheck source=wt-app.sh
+        source "$(dirname "$(readlink -f "$0")")/wt-app.sh"
+        cmd_app "$@" ;;
     ls) cmd_ls ;;
     "") cmd_switch ;;
-    -h|--help) sed -n '3,86p' "$0" | sed 's/^# \{0,1\}//' ;;
-    *) die "unknown command: $1 (use add, rm, main, back, agent, lead, testdb, ls or no argument)" ;;
+    -h|--help) sed -n '3,91p' "$0" | sed 's/^# \{0,1\}//' ;;
+    *) die "unknown command: $1 (use add, rm, main, back, agent, lead, testdb, app, ls or no argument)" ;;
 esac

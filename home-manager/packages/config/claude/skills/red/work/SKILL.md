@@ -3,7 +3,7 @@ name: work
 description: Drive a Jira ticket through the development pipeline — the orchestrator analyses the ticket itself (ticket.md with the Hergang from the outside in, DoD, scope, questions for Tobias), then runs a build loop of three subagents (implementer → refactorer → logik reviewer) until no major finding is open, then a full review by two independent reviewers whose findings it merges and refutes itself, fixing small things directly and sending larger ones back into the loop, then writes handover.md and hands over at the PR and ABNAHME gates. The orchestrator is Tobias' conversation partner for every question, Rückfrage and Nacharbeit note. State lives in work-log/<repo>/<TICKET>/state.md and ticket.md, so any session resumes from disk; gates are written there, never asked interactively. The flow is documented in ~/.claude/PIPELINE.md. Use when the user wants to start, continue, inspect, answer a gate of, or park a ticket (e.g. "work on RTM-1234", "weiter mit RTM-1234", "/work RTM-1234 status", "/work RTM-1234 abnehmen", "park RTM-1234: warte auf QA").
 argument-hint: "<RTM-XXXX> [status | park <Notiz> | redo <phase> | nacharbeiten <Notiz> | commits manual|auto | siehe ticket.md | diskussion <n> | <Antwort auf das offene Gate>]"
 model: opus
-allowed-tools: Read Grep Glob Edit Write Agent Skill ListAgents SendMessage Bash(git status:*) Bash(git diff:*) Bash(git log:*) Bash(git show:*) Bash(git branch:*) Bash(git rev-parse:*) Bash(git merge-base:*) Bash(git fetch:*) Bash(git worktree list:*) Bash(git ls-files:*) Bash(git ls-remote:*) Bash(git add:*) Bash(git commit:*) Bash(git rebase --autosquash:*) Bash(git rebase --abort) Bash(mkdir:*) Bash(date:*) Bash(wl:*) Bash(wl-write:*) Bash(wt testdb:*) Bash(docker compose ps:*) Bash(./vendor/bin/phpunit:*) Bash(./vendor/bin/phpstan:*) Bash(./vendor/bin/pint:*) Bash(vendor/bin/phpunit:*) Bash(vendor/bin/phpstan:*) Bash(vendor/bin/pint:*) mcp__devtools-mcp__get_datetime mcp__devtools-mcp__read_jira_issue mcp__devtools-mcp__search_jira mcp__devtools-mcp__search_confluence mcp__devtools-mcp__read_confluence_page mcp__devtools-mcp__get_confluence_page_by_title mcp__devtools-mcp__list_gitea_pull_requests mcp__devtools-mcp__search_gitea_pull_requests mcp__devtools-mcp__list_gitea_pull_request_comments mcp__devtools-mcp__list_gitea_pull_request_reviews
+allowed-tools: Read Grep Glob Edit Write Agent Skill ListAgents SendMessage Bash(git status:*) Bash(git diff:*) Bash(git log:*) Bash(git show:*) Bash(git branch:*) Bash(git rev-parse:*) Bash(git merge-base:*) Bash(git fetch:*) Bash(git worktree list:*) Bash(git ls-files:*) Bash(git ls-remote:*) Bash(git add:*) Bash(git commit:*) Bash(git rebase --autosquash:*) Bash(git rebase --abort) Bash(mkdir:*) Bash(date:*) Bash(wl:*) Bash(wl-write:*) Bash(wt testdb:*) Bash(wt app:*) Bash(playwright-cli:*) Bash(docker compose ps:*) Bash(./vendor/bin/phpunit:*) Bash(./vendor/bin/phpstan:*) Bash(./vendor/bin/pint:*) Bash(vendor/bin/phpunit:*) Bash(vendor/bin/phpstan:*) Bash(vendor/bin/pint:*) mcp__devtools-mcp__get_datetime mcp__devtools-mcp__read_jira_issue mcp__devtools-mcp__search_jira mcp__devtools-mcp__search_confluence mcp__devtools-mcp__read_confluence_page mcp__devtools-mcp__get_confluence_page_by_title mcp__devtools-mcp__list_gitea_pull_requests mcp__devtools-mcp__search_gitea_pull_requests mcp__devtools-mcp__list_gitea_pull_request_comments mcp__devtools-mcp__list_gitea_pull_request_reviews
 ---
 
 # Work a ticket end to end (red / work) — the orchestrating analyst
@@ -48,7 +48,7 @@ Gates (ids as used in `gate_id:` and in `wl`):
 |---|---|---|---|
 | `FRAGEN` | hart, nur wenn es Fragen, einen Umbau-Hinweis oder eine Aufgabe „vor dem Bauen" gibt | nach assess; aus dem Loop heraus bei `frage` des Implementers | `ok` · `1: … 2: …` · `siehe ticket.md` · `diskussion <n>` · `nein: <Notiz>` (jeweils optional mit `manual`) |
 | `ESK` | hart | der Refactorer eskaliert ein Bestands-Refactoring; der Loop oder das Voll-Review erschöpft sein Rundenlimit; ein Widerspruch zum Ticket beim Bauen | `1: A` · `1: <eigener Text>` · `redo <phase>` · `park <Notiz>` · `diskussion 1` |
-| `PR` | hart, kurz, nicht Teil der Abnahme | nach review, `handover.md` liegt vor; nach jeder Nacharbeit erneut | `pr da` · `ohne pr` · `parken` |
+| `PR` | hart, kurz, nicht Teil der Abnahme | nach review, `handover.md` liegt vor; nach jeder Nacharbeit erneut | `pr da` · `ohne pr` · `parken` · `browsertest` wenn angeboten |
 | `ABNAHME` | hart, immer | nach `PR` | `abnehmen` (nie ein Jira-Schreibzugriff) · `nacharbeiten <Notiz>` · `parken` · `pr da` nur wenn der PR-Link in Jira fehlt · zu offenen Fragen wie `FRAGEN` |
 
 ## 0. Ground rules
@@ -236,6 +236,7 @@ in plain text and stop.
 | `redo <phase>` | `phase` back to that phase, `gate: none`, `round` reset, log why. `redo build` keeps the tree and continues the implementer with „Checks erneut laufen lassen" (the usual case after a Test-DB blocker); `redo review` → `round: 1`, fresh full reviewers. Continue. |
 | `nacharbeiten <Notiz>` | Only in `accept`/`done`: the note is registered as a Befund (`Quelle Tobias`, severity `major`, the note verbatim plus your `file:line`, Korrektur and `Geschwister:` from reading the diff and `## Gleichlaufende Pfade`), `phase: build`, `round +1`, log line; the loop runs one round with it (implementer, refactorer, logik; the changes are folded into the existing commits, §0), then **review** with the same full reviewers over the whole state, then accept again. A Tobias note never counts against the loop's three-round limit. `nacharbeiten siehe PR` → read his PR comments (`list_gitea_pull_request_comments`, `list_gitea_pull_request_reviews`), each unresolved one is part of the note; never reply, resolve or react. Continue. |
 | `commits manual` · `commits auto` | Tobias' commit-mode decision: set `commits:`, log line. Applies from the next round. Then as *(none)*. |
+| `browsertest` | Tobias wants the browser test (§3 „browser test"). In `accept`/`done`, or as the answer at gate `PR`: run it now. Earlier: `browsertest: vorgemerkt`, log line, it runs once the full review is through. Never on your own: you offer it, he decides. Then as *(none)*. |
 | anything else while `gate: open` | The answer to the open gate (its row above). A decision is handled per §4a, `gate: passed` once every question is decided, continue. A `<n>: <Text>` that is not one of the offered options (context, a correction, a question back) is still about question n: a decision or a Rückfrage, never rejected for its form. With `discussion:` set, plain text typed in this pane is a discussion message. |
 | anything else while `gate: none` | Not a valid mode: print the state line and stop. |
 
@@ -508,10 +509,38 @@ it is what every agent and every later session reads.
     second full review still `major`/`blocker` → `ESK`.
   - **Nothing `major`/`blocker` open** → log `review · Runde <n> · <k>
     Befunde (n/2 …) · <w> widerlegt · <f> gefixt · <h> Hinweise`, mark
-    `VOLL-REVIEW` row, `phase: accept`.
+    `VOLL-REVIEW` row, `phase: accept`. `browsertest: vorgemerkt` → the
+    browser test runs now, before `handover.md`.
 - **Conflicts** (both reviewers raised it independently and you refuted
   it) stay refuted but go into `handover.md ## Offen` with both positions;
   Tobias judges.
+
+### browser test — optional, only on Tobias' `browsertest`
+
+It costs the machine a running app, a frontend build and a browser, so it
+is never a routine step. **You judge whether it pays and offer it**, he
+decides:
+
+- **Offer it** when the change shows only in a browser: frontend files in
+  the diff (`resources/client/**`, routes the SPA calls), or a flow whose
+  order or redirect matters (login, links, callbacks, start of the app, a
+  dialog that reads what the backend sends), or a DoD item phrased as what
+  the user sees. Say in one sentence why, in the `PR` gate's TLDR or
+  `Für dich zu tun`, and add `browsertest` to its `Antwort:` line.
+- **Do not offer it** for backend-only changes (jobs, commands, API without
+  a screen, migrations), when the tests already show what the user would
+  see, or when the case needs a shared external system to change (Keycloak
+  users, S3, RabbitMQ, the CRM).
+
+Run: load `Skill(browsertest)` and follow it; it picks the mode, the data,
+the cases from the DoD and writes `browsertest/protokoll.md` with the
+screenshots into the store. Each failed case is a Befund (`wl-write befund
+<T> add accept <kriterium> Browser <text>`, severity per §3 review): a
+`major`/`blocker` goes through one loop round and the full reviewers like a
+`nacharbeiten`, then accept again; a `minor` you fix as in review.
+`browsertest: erledigt <YYYY-MM-DD>`, mark the `BROWSER` row, log line
+(`browsertest · <n> Fälle · <k> Befunde`), and `handover.md ## Checks`
+gets one line with the result and the path of the protocol.
 
 ### accept — `handover.md`, gate `PR`, gate `ABNAHME`
 
@@ -535,6 +564,7 @@ it is what every agent and every later session reads.
 
   ## Checks
   PHPStan · Pint · Tests x/y · Loop <n> Runden · Voll-Review <m> Runden, <k> Befunde, <w> widerlegt, <f> gefixt
+  <nur nach einem Browser-Test: Browser-Test <n> Fälle, <k> Befunde → browsertest/protokoll.md>
 
   ## Entscheidungen unterwegs
   <alle aus ticket.md ## Entscheidungen mit Quelle: deine aus der Analyse, die des Implementers, die Umbauten des Refactorers; die mit Folgen für Nutzer oder Betrieb zuerst, ohne Klassennamen>
@@ -690,8 +720,9 @@ Per gate:
   push command and the PR (head → `develop`, title verbatim, no
   description), each on its own line in backticks; Antwort: `pr da` =
   Branch und PR prüfen, PR-Link in Jira, dann Abnahme · `ohne pr` ·
-  `parken`; Details: path
-  of `handover.md`, commits, check line.
+  `parken` · only when you offer it (§3 „browser test", with its reason
+  in one sentence): `browsertest` = Browser-Test vor dem Push, Funde gehen
+  noch in den Loop; Details: path of `handover.md`, commits, check line.
 - **`ABNAHME`:** TLDR from „In 30 Sekunden"; the open points from „Offen"
   as questions; tasks from „Für dich zu tun"; Antwort: `abnehmen` =
   Ticket fertig, nichts geht mehr nach Jira, PR bleibt offen ·

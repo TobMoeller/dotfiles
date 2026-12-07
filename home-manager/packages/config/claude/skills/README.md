@@ -25,6 +25,7 @@ skills/
       ticket-template.md   # layout of ticket.md (Hergang outside-in, DoD, Scope, Fragen, Entscheidungen)
       state-template.md    # the state file, copied per ticket
       kriterien.md     #   rules A (analysis), L (loop), V (full review), severities, Schreibregeln
+    browsertest/SKILL.md # optional browser test: `wt app up` (own DB; --full, --workers; --data snapshot) → playwright-cli cases from the DoD → protokoll.md + screenshots → `wt app down`
     day/SKILL.md       # morning overview + evening Slack status, reads wl / the state files
     tickets/SKILL.md   # router to the team's ticket skills in ai-tooling (story, epic, bug, review, spec)
     worktree/SKILL.md  # ticket → branch name (repo rule) → `wt add` (space + docker/env bootstrap)
