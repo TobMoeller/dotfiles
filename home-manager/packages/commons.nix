@@ -27,6 +27,7 @@ in {
     ./claude-skills.nix
     ./claude-agents.nix
     ./claude-settings.nix
+    ./npm-globals.nix
   ];
 
   # https://nixos.org/manual/nixpkgs/stable/#sec-allow-unfree
