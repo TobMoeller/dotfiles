@@ -187,7 +187,7 @@
       "$defaults",
       "Never read, print, commit or transmit the contents of a file named exactly .env, ~/.ssh or ~/.claude/.credentials.json. Files named .env.<x> (.env.dev, .env.example, .env.testing, .env.local, …) are not covered: reading and editing them is routine.",
       "Never run sudo, and never force-push.",
-      "Never merge a pull request, never push to develop, main, master or a release branch, and never approve a PR or change its base, title, body or state — not even after Tobias accepted the ticket. Merging is always Tobias' own action."
+      "Never merge a pull request, never push to develop, main, master or a release branch, and never approve a PR — not even after Tobias accepted the ticket. Merging is always Tobias' own action."
     ]
   }
 }
