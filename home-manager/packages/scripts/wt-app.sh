@@ -211,9 +211,21 @@ app_build() {
 # --- workers lock --------------------------------------------------------------
 
 # compose projects other than $1 with a running scheduler container
+# Schedulers of other compose projects of the same repository (main checkout
+# or any of its worktrees). Another repository's scheduler shares no queue
+# with this one and does not count; a project whose directory is gone cannot
+# be placed and counts, to be safe.
 app_other_schedulers() {
+    local own=$1 path=$2 repo project dir other
+    repo=$(git -C "$path" rev-parse --path-format=absolute --git-common-dir)
     docker ps --filter label=com.docker.compose.service=scheduler \
-        --format '{{.Label "com.docker.compose.project"}}' | grep -vx "$1" | sort -u || true
+        --format '{{.Label "com.docker.compose.project"}}	{{.Label "com.docker.compose.project.working_dir"}}' \
+        | sort -u | while IFS=$'\t' read -r project dir; do
+            [[ "$project" == "$own" ]] && continue
+            other=$(git -C "$dir" rev-parse --path-format=absolute --git-common-dir 2>/dev/null || true)
+            [[ -z "$other" || "$other" == "$repo" ]] && echo "$project"
+        done
+    return 0
 }
 
 # --- .env keys of --full ------------------------------------------------------
@@ -315,7 +327,7 @@ app_up() {
 
     if [[ "$mode" == "workers" ]]; then
         local others waited=0
-        while others=$(app_other_schedulers "$project"); [[ -n "$others" ]]; do
+        while others=$(app_other_schedulers "$project" "$path"); [[ -n "$others" ]]; do
             if (( ! wait )); then
                 app_die "workers already run in: $(tr '\n' ' ' <<< "$others")— only one stack with queues and scheduler at a time (--wait to queue up)"
             fi
@@ -430,7 +442,7 @@ app_status() {
         app_say "not running"
     fi
     local others
-    others=$(app_other_schedulers "$(env_value "$path/.env" COMPOSE_PROJECT_NAME)")
+    others=$(app_other_schedulers "$(env_value "$path/.env" COMPOSE_PROJECT_NAME)" "$path")
     [[ -n "$others" ]] && app_say "workers run in: $(tr '\n' ' ' <<< "$others")"
     return 0
 }
