@@ -114,7 +114,9 @@ Then write to `~/code/knowledge/work-log/$repo/<TICKET>/review.md`.
 
 ### 5a. Start with the status block — and no overall comment
 
-Begin the file with a short **status block** for yourself (what the change does; DoD met / gaps; the CI result; one line „3 Reviewer · n Befunde roh · m nach Merge · k widerlegt") — this stays in the file.
+**The first line of `review.md` is the PR address**, in PR mode always: `PR: https://<gitea>/<owner>/<repo>/pulls/<n>` (the full address `get_gitea_pull_request` gives, no anchor, nothing else on the line). The local review tool `rv` takes the first PR address in this file to post the approved comments to, so no other PR address may come before it. A local review without a PR has no such line.
+
+Then a short **status block** for yourself (what the change does; DoD met / gaps; the CI result; one line „3 Reviewer · n Befunde roh · m nach Merge · k widerlegt") — this stays in the file.
 
 The CI result is compact — one line for the green case, then only what is not green:
 
