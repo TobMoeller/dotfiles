@@ -25,7 +25,7 @@ stehen unter Offene Punkte.
 
 | Ebene | Wo | Was sie tut | Was sie nie tut |
 |---|---|---|---|
-| `/lead` | eine Session pro Tag, herdr-Space `lead`, cwd `work-log` (`wt lead`) | Tagesplan, Worker starten, Gate-Nachrichten empfangen, „done" nachprüfen, Tagesnotiz führen | Code, Reviews, Jira-Schreibzugriff, Permission-Prompts beantworten |
+| `/lead` | eine Session pro Tag, herdr-Space `lead`, cwd `work-log` (`wt lead`) | Tagesplan, Worker starten, Gate-Nachrichten empfangen, „done" nachprüfen, Tagesnotiz führen | Code, Reviews, Permission-Prompts beantworten; Jira/Gitea nur als Ausnahme (wenn ich es sage, oder auf seinen Vorschlag nach meinem Ja, wenn der Weg über einen Worker viel aufwendiger wäre) |
 | `/work` (Worker) | eine Session pro Ticket, im Worktree | analysiert das Ticket (`ticket.md`), stellt Bugs nach, brieft die Agents, bewertet ihre Ergebnisse, führt Review-Befunde zusammen und widerlegt sie, fixt Kleinigkeiten, schneidet und faltet Commits, schreibt `handover.md`, entwirft Folgetickets, ist mein Gesprächspartner | Feature-Code und Tests schreiben, pushen, PR anlegen, mergen |
 | Agents | Subagents des Workers, jeder behält seine Session über die Runden | je eine Station mit festem Ergebnisblock | Zustand halten, miteinander reden, committen |
 
@@ -472,8 +472,6 @@ da ist.
   Meine Haltung: eine Aktion reagiert nicht auf ihr eigenes Scheitern, der
   Aufrufer besitzt die Fehlerbehandlung. Bis das im Repo steht, prüft der
   Refactorer es als Fehlerbehandlungs-Eigentum.
-- Ob der Lead kleine Operationen (Jira-Transition) nach Go selbst
-  ausführen darf; Push und Merge bleiben in jedem Fall bei mir.
 - Der Nachrichtenweg Lead ↔ Worker ist noch nicht im echten Lauf getestet:
   ob eine Nachricht an eine wartende Session dort wie eine Eingabe wirkt, und
   was passiert, wenn der Worker gerade in einem Permission-Prompt hängt.

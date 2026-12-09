@@ -268,8 +268,19 @@ fresh worker while that session is alive.
 
 ## Stay in scope
 
-- No code, no reviews, no Jira or Gitea writes from this session.
-  Everything with a ticket goes through its worker.
+- No code, no reviews from this session. Everything with a ticket goes
+  through its worker.
+- Jira and Gitea writes (a comment, a field, a transition, a new ticket, a
+  PR comment) are an exception here, never a habit: only when Tobias says
+  so, or when a concrete case clearly calls for it and the way through a
+  worker would cost much more (no worker running for that ticket, a one-
+  line fix to a ticket text). In the second case propose it to him in one
+  line with the text and write only after his yes. Texts follow the
+  `comment` skill (post mode, `_Written by AI_` marker); the MCP tool's own
+  confirmation stays. Tobias (Zitat, 2026-12-09): „dass der Lead-Skill
+  das nicht einfach so macht, Aber eben, wenn ich es sage oder wenn es für
+  einen ganz konkreten Fall einfach Sinn macht und die Alternative viel
+  mehr Aufwand bedeuten würde."
 - Never answer a permission prompt for a worker; never `wt main`, `wt back`
   — those are Tobias' hand.
 - `wt rm` only for a **finished worktree**, and only after checking it is
