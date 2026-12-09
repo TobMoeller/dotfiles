@@ -43,6 +43,12 @@ project's own CLAUDE.md instead.
   skill wants to message it: read that file, `ListAgents`, and send to that
   name. Never ask me which session the lead is. Older `work-log-*` sessions in
   the list are yesterday's leads. Name not listed → say so in one line and go on.
+- **Finishing in a ticket worktree** (any session under `~/code/worktrees/`,
+  with `/work`, another skill — the team's included — or none): when the
+  work is done (pushed, nothing left for you, a PR may still be in
+  review), send the lead one line
+  `<TICKET> · done · <Statuszeile>`. The lead checks the worktree and closes
+  it. Never run `wt rm` yourself and never tell me to.
 
 ## Decisions only from explicit answers
 Applies to every session: lead, workers, `/work`, contract and tooling sessions.

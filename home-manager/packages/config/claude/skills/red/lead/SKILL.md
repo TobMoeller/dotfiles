@@ -146,6 +146,11 @@ one-line notices to you; you do not poll:
   `## Verlauf` line, one status line to him only if he is talking to you
   right now.
 - `<TICKET> · done · <Statuszeile>` — verify it (below), then report.
+  It also comes from sessions without `/work` (another skill, the team's
+  included, or an ad-hoc task; CLAUDE.md asks every worktree session for
+  it): there is no `state.md`, so verify with git and Gitea alone. A
+  verified done closes the worktree per „Stay in scope" right away, also
+  while the PR is still in review.
 - `<TICKET> · Analyse ohne Gate · Worker bitte im Worktree … starten` —
   the analysis passed without a stop in the main checkout. Run **start**
   step 2 for that worktree with `--fresh`, one `## Verlauf` line.
@@ -267,16 +272,25 @@ fresh worker while that session is alive.
   Everything with a ticket goes through its worker.
 - Never answer a permission prompt for a worker; never `wt main`, `wt back`
   — those are Tobias' hand.
-- `wt rm` only for a **finished review worktree** (`review.md`/`rereview.md`
-  written, nothing left for the worker), and only after checking it is
-  clean: `git -C <worktree> status --short --branch` shows no changes, and
-  any commit ahead of `origin/<branch>` is the colleague's pre-rebase state,
-  not Tobias' work (`git log origin/<branch>..HEAD`). Anything else → ask.
+- `wt rm` only for a **finished worktree**, and only after checking it is
+  clean (`git -C <worktree> status --short --branch` shows no changes):
+  - a review worktree: `review.md`/`rereview.md` written, nothing left for
+    the worker; any commit ahead of `origin/<branch>` is the colleague's
+    pre-rebase state, not Tobias' work (`git log origin/<branch>..HEAD`);
+  - any other ticket worktree (`/work`, another skill, ad hoc): after its
+    verified `done` line, with `origin/<branch>` equal to the local head
+    (`git -C <worktree> ls-remote --heads origin <branch>`, no commit
+    ahead). Not after the merge: a PR still in review is no reason to keep
+    it, a later round gets `wt add` on the branch plus `wt agent …
+    --resume`. Tobias (Zitat, 2026-12-09): „er schließt"; (Zitat,
+    2026-12-09, zur Merge-Bedingung): „Sinn machen tut es meiner Meinung
+    nach nicht." This replaces the rule of 2026-10-06 that `/work`
+    worktrees stay his hand.
+  Anything else → ask.
   `wt rm` closes the space and its Claude process, tears down the docker
   stack and removes the directory; the branch, the transcript under
   `~/.claude/projects/` and the work-log folder stay, so `wt add` on the
   same branch plus `wt agent … --resume` picks the session up again.
-  `/work` worktrees stay Tobias' hand (decided 2026-10-06).
 - Write nothing to `state.md`; the workers own their files. You own today's
   daily note, `.lead-session` and the entries of `tooling/backlog.md` (the
   tooling session only sets `erledigt`). Never edit the dotfiles yourself.
