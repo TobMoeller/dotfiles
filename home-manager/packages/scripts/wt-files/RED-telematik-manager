@@ -1,0 +1,7 @@
+# Git-ignored files `wt add` copies from the main checkout into a new
+# worktree, one path per line. Copied, not linked: the containers bind-mount
+# only the worktree, a link to the main checkout would dangle inside them.
+
+# Passbolt key for the connector automation; hardware onboarding fetches the
+# connector admin credential with it.
+storage/keys/konnektor-automatisierung-passbolt.key

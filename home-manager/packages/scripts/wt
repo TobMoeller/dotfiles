@@ -76,7 +76,9 @@
 # Per-repo conventions (all optional, checked in the main checkout):
 #   .env             copied into the worktree, then COMPOSE_PROJECT_NAME is set
 #                    so the stack gets its own containers and volumes
-#   .worktree-files  additional git-ignored paths to copy, one per line
+#   .worktree-files  additional git-ignored paths to copy, one per line; the
+#                    same list can live next to this script instead, as
+#                    wt-files/<main checkout dir name>
 #   .worktree-setup.sh  executed inside the new session after creation
 #                    (composer install, sail up, artisan migrate, ...)
 #   tools/setup-worktree.sh  if present & executable, owns env setup (env files,
@@ -336,11 +338,21 @@ cmd_bootstrap() {
 
     setup_env "$repo" "$path" || env_failed=1
 
-    if [[ -f "$repo/.worktree-files" ]]; then
+    # The repo's own list, then the one kept here in the dotfiles for repos
+    # whose checkout should not carry it (wt-files/<repo dir name>).
+    local list item
+    for list in "$repo/.worktree-files" \
+        "$(dirname "$(readlink -f "$0")")/wt-files/$(basename "$repo")"; do
+        [[ -f "$list" ]] || continue
         while IFS= read -r item; do
-            [[ -n "$item" && "${item:0:1}" != "#" ]] && copy_item "$repo" "$path" "$item"
-        done < "$repo/.worktree-files"
-    fi
+            [[ -n "$item" && "${item:0:1}" != "#" ]] || continue
+            if [[ -e "$repo/$item" ]]; then
+                copy_item "$repo" "$path" "$item"
+            else
+                echo "wt: $item not in the main checkout, not copied"
+            fi
+        done < "$list"
+    done
 
     local dep
     for dep in vendor node_modules; do
