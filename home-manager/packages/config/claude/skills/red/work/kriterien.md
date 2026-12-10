@@ -20,6 +20,25 @@ Optionen aussehen. „Für Nutzer nicht sichtbar" ist kein Argument gegen
 Scope: RTM-3919 (Fehlerstatus in der geteilten Aktion, von Tobias
 zurückgedreht) und RTM-3883 (neues API-Feld ohne Gate) sind die Belege.
 
+## Domain/Service-Grenze (Refactorer und alle Review-Modi)
+
+Tobias (Zitat, 2026-12-10): „Generell möchte ich, dass die Domain/Service
+Grenze gut geschnitten ist und die Domain Seite eben in sich geschlossene
+Antworten gibt."
+
+- Eine neue oder geänderte Domain-Schnittstelle (Treiber, Gateway, Client,
+  Repository) liefert eine Antwort, die der Service so nutzen kann, wie sie
+  kommt: Er muss nicht nachrechnen, bis wohin sie stimmt, und nicht
+  wegfiltern, was nicht zur Frage gehört.
+- Details des Gegenübers bleiben hinter der Schnittstelle, etwa Blättern,
+  Module, Gerätegrenzen oder gekappte Abschnitte.
+- Beleg: RTM-3999 (PR 2182). `Driver::logs()` gab die Einträge aller Module
+  plus eine Liste gekappter Stellen zurück. Der Service rechnete selbst aus,
+  bis wohin die Antwort stimmt, und filterte den Rest weg. Die
+  Schichtenregel war formal erfüllt, vier Reviews haben es übersehen.
+- Der Refactorer schneidet die Grenze so. Jeder Review-Modus prüft sie.
+  Die Schwere ordnet der Reviewer nach der Tabelle unten ein.
+
 ## A · Analyse (der Orchestrator selbst)
 
 | Nr | Regel |

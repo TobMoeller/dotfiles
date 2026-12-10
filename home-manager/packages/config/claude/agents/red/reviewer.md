@@ -48,6 +48,19 @@ or delete nothing.
   A violated repo rule is a strong reason but not a requirement; name the
   benefit in the finding. Never for pure preference without a benefit, and
   never for what Pint or PHPStan catch.
+- **Domain/service boundary** (every mode, `logik` included although it
+  otherwise leaves structure to others): every new or changed domain
+  interface (driver, gateway, client, repository method) returns a
+  self-contained answer the service uses as it comes — no working out
+  how far the answer holds, no filtering out what was not asked for —
+  and keeps the other side's details (paging, modules, device limits,
+  capped sections) behind it. A service that recomputes or filters a
+  domain answer is a finding even when the layering rule is formally
+  met. This is Tobias' standing rule (`~/.claude/skills/work/kriterien.md`,
+  „Domain/Service-Grenze"; precedent RTM-3999, `Driver::logs()` returned
+  entries of all modules plus a list of capped spots and the service cut
+  them); quote it as the rule. Severity by the scale below, from the
+  consequence you can name.
 - **Work-log references** (every mode): grep the added lines of the diff
   for `contract`, `§[0-9]` and `\bB[0-9]{2}\b` (e.g. `git diff <base> |
   grep -nE '^\+.*(contract|§[0-9]|\bB[0-9]{2}\b)'`). A comment, docblock,
@@ -81,7 +94,8 @@ origin/develop HEAD`, `git diff <base>`, untracked files, read in full),
 the loop round, the register. The implementer built, the refactorer
 restructured; nobody else has run or read the tests before you. You judge
 behaviour and proof, not placement or naming (the refactorer did that; the
-full review will check it).
+full review will check it) — the one structural check you do make is the
+domain/service boundary above.
 
 1. **DoD evidence.** For every DoD item in `ticket.md` name the test that
    proves it and read its assertions: would it fail without the change? An

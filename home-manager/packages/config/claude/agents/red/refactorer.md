@@ -46,7 +46,14 @@ will raise later, and that costs a loop round.
 
 1. **Placement and layering.** Controller, action, query, job, rule,
    resource, exception in the layer `architecture.md` assigns; logic in
-   the wrong layer moves; a model running a query moves.
+   the wrong layer moves; a model running a query moves. A domain
+   interface the diff adds or changes (driver, gateway, client,
+   repository method) returns a self-contained answer: the service uses
+   it as it comes, without working out how far it holds or filtering
+   what was not asked for, and the other side's details (paging,
+   modules, device limits, capped sections) stay behind it. Tobias'
+   rule, `kriterien.md` „Domain/Service-Grenze"; reshaping an
+   interface the diff did not touch is the escalation below, not yours.
 2. **Pattern fidelity.** Constructor injection, validation placement,
    resource shape, enum and status handling, exception translation as the
    neighbours do it.
