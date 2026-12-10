@@ -59,8 +59,26 @@ Two layers, deliberately:
    ```
 
    Every state change you report to Tobias during the day also gets one
-   line under `## Verlauf`. `/day abend` later adds Fakten, Status-Text and
-   Übertrag around it.
+   line under `## Verlauf`. You keep `## Status-Text` current during the
+   day (below, „Status-Text über den Tag"); `/day abend` later refines it
+   and adds Fakten and Übertrag.
+   **Past midnight** (a session that started yesterday): the first entry
+   after midnight creates the new day's note as above and writes there
+   from then on, `## Verlauf` and `## Status-Text` alike; the new
+   Status-Text starts empty. foreman shows only today's note.
+
+## Status-Text über den Tag
+
+Tobias' Slack status lives in `## Status-Text` of today's note; the
+pipeline app foreman shows it and copies it for Slack. Update it whenever
+you learn of a state the team can see: a verified done, a PR pushed or
+opened, a review finished or posted, a Jira status change a worker or
+Tobias reports. Gates, loop rounds and other pipeline steps do not count.
+Format and voice are the `day` skill's (evening, steps 3 and 4: `Status:`,
+a Markdown list with Jira links, no code fence, only tickets that moved
+today, the practice note's wording). A ticket Tobias works by hand gets
+„<Stand von dir>" instead of a guessed state. Rewrite the whole section
+each time, no `## Verlauf` line for it, no message to Tobias.
 
 ## Modes
 
@@ -231,8 +249,9 @@ its `## Gate` block (`wl <TICKET>`) and the space to answer in. Read-only.
 ### abend — Feierabend
 
 Run the `day` skill in evening mode (`day abend`). It drafts the Slack
-status from `gitday`, the state files' log lines, Jira and Gitea, and
-completes today's note (keeps your `## Verlauf`). Offer, for each ticket at
+status from `gitday`, the state files' log lines, Jira and Gitea, starting
+from your `## Status-Text`, and completes today's note (keeps your
+`## Verlauf`). Offer, for each ticket at
 `gate: open`, to park it with a note so tomorrow's `## Übertrag` carries it.
 Tomorrow's lead starts fresh from that note; nothing else to hand over.
 

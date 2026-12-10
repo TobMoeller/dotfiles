@@ -4,7 +4,7 @@ description: Daily organisation on top of the /work state files — morning: wha
 argument-hint: "[morgen | abend] [YYYY-MM-DD]"
 model: opus
 effort: low
-allowed-tools: Read Grep Glob Write Edit Skill Bash(gitday:*) Bash(wl:*) Bash(wl-copy:*) Bash(wl-paste --list-types) Bash(xclip:*) Bash(git worktree list:*) Bash(git log:*) Bash(git status:*) Bash(mkdir:*) Bash(mv:*) mcp__devtools-mcp__get_datetime mcp__devtools-mcp__get_current_user mcp__devtools-mcp__search_jira mcp__devtools-mcp__read_jira_issue mcp__devtools-mcp__list_gitea_pull_requests mcp__devtools-mcp__search_gitea_pull_requests mcp__devtools-mcp__list_gitea_pull_request_reviews mcp__devtools-mcp__list_gitea_pull_request_comments
+allowed-tools: Read Grep Glob Write Edit Skill Bash(gitday:*) Bash(wl:*) Bash(git worktree list:*) Bash(git log:*) Bash(git status:*) Bash(mkdir:*) Bash(mv:*) mcp__devtools-mcp__get_datetime mcp__devtools-mcp__get_current_user mcp__devtools-mcp__search_jira mcp__devtools-mcp__read_jira_issue mcp__devtools-mcp__list_gitea_pull_requests mcp__devtools-mcp__search_gitea_pull_requests mcp__devtools-mcp__list_gitea_pull_request_reviews mcp__devtools-mcp__list_gitea_pull_request_comments
 ---
 
 # Day (red / work)
@@ -125,19 +125,20 @@ Nothing is written in the morning mode.
    - If the note is missing on this machine: ask once for two or three real
      examples, use them, and **offer** to file them via the `brain` skill
      (routing: work-brain, type practice) — don't write the brain yourself.
-4. **Draft the text** in a fenced code block so it can be copied as is.
-   Facts only; every line traces back to a commit, a state line, a Jira
-   change, or the user's answer. Never post it anywhere — Slack is the user's
-   hand.
-   - **Jira links for Slack:** Slack's composer keeps hyperlinks only from
-     HTML in the clipboard; `<url|Text>` and Markdown pasted as plain text
-     stay plain. So besides the code block, write the same text as HTML
-     (`<p>Status:</p>` plus nested `<ul>`, every `RTM-XXXX` as
-     `<a href="https://jira.redicals.de/browse/RTM-XXXX">RTM-XXXX</a>`) to
-     a file in the scratchpad and run `wl-copy --type text/html < file`
-     (Wayland; `xclip -selection clipboard -t text/html` on X11). Say in
-     one line that the clipboard holds the linked version. When Tobias
-     edits the draft in the chat, copy the edited version again.
+4. **Draft the text** as plain Markdown, no code fence: `Status:`, blank
+   line, then the list — a point is a line starting with `- `, its sub-point
+   is indented by two spaces. Every `RTM-XXXX` is a link,
+   `[RTM-XXXX](https://jira.redicals.de/browse/RTM-XXXX)`; emoji stay Slack
+   codes. Facts only; every line traces back to a commit, a state line, a
+   Jira change, or the user's answer. Never post it anywhere — Slack is the
+   user's hand.
+   - **Where it goes:** straight into `## Status-Text` of today's note
+     (step 5). The pipeline app foreman shows that section and copies it
+     with list and links, so it pastes into Slack as it looks there; no
+     clipboard copy from here. Show the text in the chat too. The lead may
+     have kept the section current during the day: take its text as the
+     starting point and refine it with the facts. When Tobias edits the
+     draft in the chat, write the edited version back into the section.
 5. **Archive:** write `~/code/knowledge/work-log/daily/<YYYY-MM-DD>.md`:
 
    ```
@@ -154,7 +155,8 @@ Nothing is written in the morning mode.
    - …
 
    ## Status-Text
-   <the final text as sent, updated if the user edits it in the chat>
+
+   <the text from step 4, as Markdown, updated if the user edits it in the chat>
 
    ## Übertrag
    - <what is open for tomorrow — feeds the next morning's „Wartet auf dich">
